@@ -1,0 +1,39 @@
+# Repository Guidelines
+
+## Project Structure
+
+FastAPI DocTutor answers Vietnamese programming questions using a pinned release of the official FastAPI documentation. Read [PLAN.md](PLAN.md) for the scope and acceptance criteria.
+
+- `src/fastapi_doctutor/` for document ingestion, retrieval, and answer generation. The Streamlit entry point is `app.py` at the repository root.
+- `tests/` for pytest tests and small fixtures, such as a documentation section with an embedded Python example.
+- `evaluation/` for JSONL questions, expected source sections, and expected code behavior. Keep development questions separate from the acceptance set.
+- `data/` for downloaded documentation and generated Chroma indexes. Keep these local and record the source release so contributors can rebuild the index.
+
+## Local Development
+
+With Ollama installed, download the planned models once:
+
+```sh
+ollama pull qwen3-embedding:0.6b
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+```
+
+The first model embeds questions and documentation. The second generates answers. See [README.md](README.md) for setup and CLI commands. Run `python -m streamlit run app.py` to start the demo and `python -m pytest` to test the project.
+
+## Coding Style
+
+Use four-space indentation, `snake_case` for Python modules and functions, and `PascalCase` for classes. Preserve the FastAPI release, section identifier, and source URL on each indexed passage so citations remain traceable.
+
+## Testing and Evaluation
+
+Name test files `test_*.py` and test functions `test_*`. Compare vector, BM25, and hybrid retrieval on the same held-out questions. Report all three acceptance results:
+
+- The correct section appears in the top five for at least 16 of 20 questions.
+- At least four of five code answers cite supporting text **and** pass the expected behavior check against the pinned FastAPI release.
+- All three out-of-scope answers acknowledge insufficient documentation.
+
+## Commits and Pull Requests
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Use a short imperative subject such as `fix(ingestion): preserve section anchors`. The scope is optional. Enable the shared template in a new checkout with `git config --local commit.template .github/commit_template.md`.
+
+In pull requests, describe the changed behavior, link any related issue, and list the checks run. Include before-and-after retrieval results for ranking changes or a screenshot for visible UI changes.

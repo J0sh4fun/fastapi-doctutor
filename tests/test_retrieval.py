@@ -1,0 +1,55 @@
+from unittest.mock import Mock
+
+from langchain_core.documents import Document
+
+from fastapi_doctutor.retrieval import FUSION_DEPTH, Retrieval
+from fastapi_doctutor.question import asks_for_code
+
+
+def test_compare_uses_the_same_passages_and_promotes_results_found_by_both_methods():
+    vector = Document(page_content="About query params", metadata={"section_id": "vector"})
+    shared = Document(page_content="About exceptional errors", metadata={"section_id": "shared"})
+    other = Document(page_content="About dependencies", metadata={"section_id": "other"})
+    store = Mock()
+    store.similarity_search.return_value = [vector, shared, other]
+    store.get.return_value = {
+        "documents": [doc.page_content for doc in (vector, shared, other)],
+        "metadatas": [doc.metadata for doc in (vector, shared, other)],
+    }
+
+    retrieval = Retrieval(store)
+    assert retrieval.compare("exceptional", 2) == {
+        "auto": [vector, shared],
+        "vector": [vector, shared],
+        "bm25": [shared],
+        "hybrid": [shared, vector],
+    }
+    store.similarity_search.assert_called_once_with("exceptional", k=FUSION_DEPTH)
+    assert retrieval.search("unmatched", strategy="hybrid", k=2) == [vector, shared]
+
+
+def test_code_requests_retrieve_exact_terms_found_only_in_examples():
+    header = Document(
+        page_content='Add custom headers\n\n~~~python\nheaders={"X-Error": "blocked"}\n~~~',
+        metadata={"section_id": "header"},
+    )
+    prose = [
+        Document(page_content=text, metadata={"section_id": key})
+        for key, text in (("defaults", "Query defaults"), ("dependency", "Create a dependency"))
+    ]
+    store = Mock()
+    store.similarity_search.return_value = prose
+    store.get.return_value = {
+        "documents": [doc.page_content for doc in [header, *prose]],
+        "metadatas": [doc.metadata for doc in [header, *prose]],
+    }
+
+    retrieval = Retrieval(store)
+    assert retrieval.search("Viết file Python chạy độc lập có header X-Error", k=2)[0] == header
+    query = store.similarity_search.call_args.args[0]
+    assert "X-Error" in query
+    assert "chạy độc lập" not in query
+
+
+def test_mentions_of_a_fastapi_application_are_not_implementation_requests():
+    assert not asks_for_code("Ứng dụng FastAPI trả status code nào khi thiếu tham số?")

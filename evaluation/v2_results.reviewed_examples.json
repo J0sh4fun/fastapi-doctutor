@@ -1,0 +1,28 @@
+{
+  "v2-01": {
+    "code_sha256": "8e6e74fa15172b080e3ec8a295742600919becb3d7d2945be5e33333df5dd70e",
+    "citation_supported": true,
+    "note": "Mục Defaults hỗ trợ khai báo giá trị mặc định và mã giữ offset, count."
+  },
+  "v2-05": {
+    "code_sha256": "156dcf7ae610dc88cbce6fe1b2078dd9564f191a61bc913d5a1158c8fc46b10f",
+    "citation_supported": true,
+    "note": "Mục Query parameter type conversion hỗ trợ khai báo bool và xử lý yes, 0."
+  },
+  "v2-09": {
+    "code_sha256": "068423ff3d3c49468ef0fc2d3e64f3e010f8438f877ced8429adf9025a1f8cf5",
+    "citation_supported": true,
+    "note": "Mục Share Annotated dependencies hỗ trợ alias dùng chung. Cả hai route dùng chung alias, nhưng mã đặt tên PagingDep thay cho Paging được yêu cầu.",
+    "literal_requirements_met": false
+  },
+  "v2-13": {
+    "code_sha256": "7f00cc531cebc65ae236c96b93f0a932e8566934134a3e065cf30ce016b4065b",
+    "citation_supported": true,
+    "note": "Mục Raise an HTTPException hỗ trợ nhánh lỗi 404. Mã giữ chuỗi edge cho ID hợp lệ."
+  },
+  "v2-16": {
+    "code_sha256": "22e40ee95a5fff64ee58ce9846c08ac18b3e956635e5a3ef4dbaa97c53b1ed46",
+    "citation_supported": true,
+    "note": "Mục Add custom headers hỗ trợ truyền headers. Mã giữ nguyên /maintenance, status 503 và Retry-After."
+  }
+}

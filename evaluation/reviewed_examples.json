@@ -1,0 +1,27 @@
+{
+  "qa-01": {
+    "code_sha256": "2e78f232aec2e81e30a0ca5fd3fe3b22ce296bd386eeea2dfe8e749e4a43b9bd",
+    "citation_supported": false,
+    "note": "Nguồn minh họa tham số của một dependency với limit mặc định 100. Khối mã ứng dụng sinh ra có decorator sai cú pháp."
+  },
+  "qa-05": {
+    "code_sha256": "b42db9c8f30e6fb66b840943b1c5acd07f7d09ac8aef6e11c4b1ca9b15980f2f",
+    "citation_supported": false,
+    "note": "Nguồn minh họa khai báo short: bool = False. Quy tắc chuyển on và false nằm ở mục Query parameter type conversion."
+  },
+  "qa-09": {
+    "code_sha256": "de45126f1d591850aad3a8d917b1ba677b770a6a6e899699d498545166cadf81",
+    "citation_supported": false,
+    "note": "Nguồn giới thiệu hàm dependency. Câu hỏi yêu cầu kiểu Annotated dùng lại, được giải thích ở mục Share Annotated dependencies."
+  },
+  "qa-13": {
+    "code_sha256": "ae6bc494982ad1a3f253b784d3c9fd21c9a1055d13b6923eed659a60aa34e19e",
+    "citation_supported": false,
+    "note": "Nguồn mô tả phản hồi 404. Câu hỏi yêu cầu ví dụ raise HTTPException với ID dạng chuỗi."
+  },
+  "qa-16": {
+    "code_sha256": "e697b663f46eb661524c5353b56b02ddd4840d997131664de59110f175d1f44d",
+    "citation_supported": false,
+    "note": "Nguồn minh họa thay thế exception handler. Cách truyền response header vào HTTPException nằm ở mục Add custom headers."
+  }
+}

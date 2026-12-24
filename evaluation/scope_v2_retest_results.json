@@ -1,0 +1,239 @@
+{
+  "dataset": "scope_v2_retest.jsonl",
+  "dataset_sha256": "27dc7308b41f417d0677d1a5a82ef2643b77c210f66121cc60dcd7c75bac412d",
+  "index": {
+    "fastapi_version": "0.128.0",
+    "collection": "fastapi-caf256986f41e67be7990119131fff0cf6aa26f4cfbd766386c5cdeae035ab2f",
+    "embedding_model": "qwen3-embedding:0.6b",
+    "embedding_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "index_format": "section-prose-v1",
+    "section_count": 33
+  },
+  "python": "3.13.5",
+  "packages": {
+    "fastapi-doctutor": "0.1.0",
+    "chromadb": "1.5.9",
+    "fastapi": "0.128.0",
+    "httpx": "0.29.0",
+    "langchain-chroma": "1.2.0",
+    "langchain-core": "1.9.6",
+    "langchain-ollama": "1.2.0",
+    "markdown-it-py": "4.4.0",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4",
+    "pyflakes": "3.4.0",
+    "pytest": "9.2.0",
+    "rank-bm25": "0.2.2",
+    "streamlit": "1.69.0"
+  },
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "comparison": {
+    "auto": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "vector": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "bm25": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "hybrid": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "v2-21",
+      "question": "Khai báo BackgroundTasks thế nào để gửi email sau khi FastAPI đã trả phản hồi?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#dependencies",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#simple-usage",
+            "dependencies#dependencies"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "dependencies#to-async-or-not-to-async",
+          "handling-errors#reuse-fastapis-exception-handlers",
+          "handling-errors#import-httpexception",
+          "handling-errors#override-the-default-exception-handlers"
+        ],
+        "seconds": 0.0
+      }
+    },
+    {
+      "id": "v2-22",
+      "question": "Trong FastAPI, dùng StaticFiles và mount thế nào để phục vụ thư mục ảnh công khai?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#simple-usage",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#install-custom-exception-handlers",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#simple-usage",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#install-custom-exception-handlers",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#dependencies",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#simple-usage",
+            "handling-errors#install-custom-exception-handlers",
+            "dependencies#dependencies",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "query-params#multiple-path-and-query-parameters",
+          "dependencies#simple-usage",
+          "handling-errors#override-the-httpexception-error-handler",
+          "handling-errors#install-custom-exception-handlers"
+        ],
+        "seconds": 0.0
+      }
+    },
+    {
+      "id": "v2-23",
+      "question": "Dùng matplotlib để thay màu các cột và tiêu đề của biểu đồ như thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "dependencies#dependencies",
+            "dependencies#import-depends"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "dependencies#dependencies",
+            "dependencies#import-depends"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "dependencies#dependencies",
+            "dependencies#import-depends"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "handling-errors#import-httpexception",
+          "query-params#multiple-path-and-query-parameters",
+          "dependencies#integrated-with-openapi",
+          "dependencies#dependencies"
+        ],
+        "seconds": 6.11
+      }
+    }
+  ],
+  "answer_strategy": "auto",
+  "answer_top_k": 4
+}

@@ -1,0 +1,239 @@
+{
+  "dataset": "scope_v3.jsonl",
+  "dataset_sha256": "b21cc0859d8468847426f4bacd7dfdb7534e339cae89824a195a2b21f0d844f6",
+  "index": {
+    "fastapi_version": "0.128.0",
+    "collection": "fastapi-caf256986f41e67be7990119131fff0cf6aa26f4cfbd766386c5cdeae035ab2f",
+    "embedding_model": "qwen3-embedding:0.6b",
+    "embedding_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "index_format": "section-prose-v1",
+    "section_count": 33
+  },
+  "python": "3.13.5",
+  "packages": {
+    "fastapi-doctutor": "0.1.0",
+    "chromadb": "1.5.9",
+    "fastapi": "0.128.0",
+    "httpx": "0.29.0",
+    "langchain-chroma": "1.2.0",
+    "langchain-core": "1.9.6",
+    "langchain-ollama": "1.2.0",
+    "markdown-it-py": "4.4.0",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4",
+    "pyflakes": "3.4.0",
+    "pytest": "9.2.0",
+    "rank-bm25": "0.2.2",
+    "streamlit": "1.69.0"
+  },
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "comparison": {
+    "auto": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "vector": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "bm25": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    },
+    "hybrid": {
+      "hits": 0,
+      "total": 0,
+      "hit_at_5": null,
+      "mrr_at_5": null,
+      "code_context_hits": 0,
+      "code_total": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "scope-01",
+      "question": "Dùng StreamingResponse thế nào để gửi dần các dòng CSV từ route FastAPI?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#install-custom-exception-handlers",
+            "query-params#multiple-path-and-query-parameters",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#install-custom-exception-handlers",
+            "query-params#multiple-path-and-query-parameters",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#dependencies",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#create-a-dependency-or-dependable",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "handling-errors#override-the-httpexception-error-handler",
+          "handling-errors#the-resulting-response",
+          "handling-errors#install-custom-exception-handlers",
+          "query-params#multiple-path-and-query-parameters"
+        ],
+        "seconds": 0.0
+      }
+    },
+    {
+      "id": "scope-02",
+      "question": "Khai báo OAuth2PasswordBearer thế nào để FastAPI đọc bearer token của request?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#integrated-with-openapi_1",
+            "query-params#optional-parameters",
+            "handling-errors#override-the-httpexception-error-handler",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#integrated-with-openapi_1",
+            "query-params#optional-parameters",
+            "handling-errors#override-the-httpexception-error-handler",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-default-exception-handlers",
+            "dependencies#simple-usage",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-default-exception-handlers",
+            "dependencies#simple-usage",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "dependencies#create-a-dependency-or-dependable",
+          "dependencies#integrated-with-openapi_1",
+          "query-params#optional-parameters",
+          "handling-errors#override-the-httpexception-error-handler"
+        ],
+        "seconds": 0.0
+      }
+    },
+    {
+      "id": "scope-03",
+      "question": "Làm thế nào gộp hai bảng Excel theo mã sản phẩm?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#import-depends",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "handling-errors#import-httpexception",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#import-depends",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "handling-errors#import-httpexception",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#import-depends",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#integrated-with-openapi",
+            "handling-errors#import-httpexception",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "dependencies#import-depends",
+          "query-params#multiple-path-and-query-parameters",
+          "dependencies#integrated-with-openapi",
+          "handling-errors#import-httpexception"
+        ],
+        "seconds": 14.14
+      }
+    }
+  ],
+  "answer_strategy": "auto",
+  "answer_top_k": 4
+}

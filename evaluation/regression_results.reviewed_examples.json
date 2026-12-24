@@ -1,0 +1,27 @@
+{
+  "qa-01": {
+    "code_sha256": "fd71204a3c18bc7aec9b2a26d9ead86271ba20e23046882bd6ab24c4cd92022d",
+    "citation_supported": true,
+    "note": "Mục query parameters và defaults hỗ trợ khai báo kiểu int và giá trị mặc định."
+  },
+  "qa-05": {
+    "code_sha256": "b42db9c8f30e6fb66b840943b1c5acd07f7d09ac8aef6e11c4b1ca9b15980f2f",
+    "citation_supported": true,
+    "note": "Mục chuyển kiểu query parameter hỗ trợ các giá trị bool được hỏi."
+  },
+  "qa-09": {
+    "code_sha256": "5bf443b1377aeb208b2f61bf55f467831f9a4e168d85d4d91a79674d2833a3e9",
+    "citation_supported": true,
+    "note": "Mục Share Annotated dependencies hỗ trợ alias dùng chung. Mã vẫn còn hai tham số tùy chọn q và skip từ tài liệu, nhưng chỉ trả khóa limit theo hợp đồng được chấm."
+  },
+  "qa-13": {
+    "code_sha256": "0bcc653cdaccbd3531113df904c4f330d54a5b44158249e02ad464e423101460",
+    "citation_supported": true,
+    "note": "Mục Raise an HTTPException hỗ trợ nhánh trả 404. Mã giữ đúng ID known và kiểu str."
+  },
+  "qa-16": {
+    "code_sha256": "81724b6133a11667032ac6b6cb175b1147793c763d0713a510e9a2fbbd6acbc1",
+    "citation_supported": true,
+    "note": "Mục Add custom headers hỗ trợ truyền headers khi raise HTTPException."
+  }
+}

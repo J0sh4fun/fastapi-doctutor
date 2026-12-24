@@ -1,0 +1,956 @@
+{
+  "dataset": "acceptance.jsonl",
+  "dataset_sha256": "3fdb29df5f962f9b589201ad92b7520120b43046e0687b41be9f36a569011b75",
+  "index": {
+    "fastapi_version": "0.128.0",
+    "collection": "fastapi-caf256986f41e67be7990119131fff0cf6aa26f4cfbd766386c5cdeae035ab2f",
+    "embedding_model": "qwen3-embedding:0.6b",
+    "embedding_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "index_format": "section-prose-v1",
+    "section_count": 33
+  },
+  "python": "3.13.5",
+  "packages": {
+    "fastapi-doctutor": "0.1.0",
+    "chromadb": "1.5.9",
+    "fastapi": "0.128.0",
+    "httpx": "0.29.0",
+    "langchain-chroma": "1.2.0",
+    "langchain-core": "1.9.6",
+    "langchain-ollama": "1.2.0",
+    "markdown-it-py": "4.4.0",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4",
+    "pytest": "9.2.0",
+    "rank-bm25": "0.2.2",
+    "streamlit": "1.69.0"
+  },
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "comparison": {
+    "vector": {
+      "hits": 16,
+      "total": 20,
+      "hit_at_5": 0.8,
+      "mrr_at_5": 0.6875
+    },
+    "bm25": {
+      "hits": 16,
+      "total": 20,
+      "hit_at_5": 0.8,
+      "mrr_at_5": 0.725
+    },
+    "hybrid": {
+      "hits": 17,
+      "total": 20,
+      "hit_at_5": 0.85,
+      "mrr_at_5": 0.7267
+    }
+  },
+  "cases": [
+    {
+      "id": "qa-01",
+      "question": "Viết một file Python FastAPI chạy độc lập, có đầy đủ import và app. GET /catalog nhận skip và limit kiểu int, mặc định lần lượt 0 và 10, rồi trả JSON với đúng hai khóa skip và limit. Cho một ví dụ code đầy đủ.",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#multiple-path-and-query-parameters",
+            "handling-errors#the-resulting-response",
+            "query-params#optional-parameters",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#defaults",
+            "query-params#query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#required-query-parameters",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#defaults",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": 2
+        }
+      },
+      "generation": {
+        "answer": "Dưới đây là một file Python FastAPI chạy độc lập, có đầy đủ import và app, với endpoint GET /catalog nhận tham số skip và limit kiểu int, mặc định lần lượt là 0 và 10, và trả về JSON chứa chính hai khóa skip và limit.\n\n```python\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get=\"/catalog\")\ndef read_catalog(skip: int = Query(0), limit: int = Query(10)):\n    return {\"skip\": skip, \"limit\": limit}\n```\n\nVí dụ sử dụng:\n\n```python\n# Chạy với skip=5, limit=20\n# Kết quả trả về: {\"skip\": 5, \"limit\": 20}\n```\n\n[1]",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "dependencies#create-a-dependency-or-dependable",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/dependencies/index.md#L28"
+          }
+        ],
+        "insufficient_evidence": false,
+        "seconds": 49.42
+      }
+    },
+    {
+      "id": "qa-02",
+      "question": "Một hàm route FastAPI có account_id xuất hiện trong đường dẫn nhưng filter không xuất hiện. Dựa vào đâu FastAPI phân biệt path parameter và query parameter?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#defaults"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#required-query-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "query-params#required-query-parameters"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-03",
+      "question": "Khi URL chứa page=7, giá trị đến từ URL vốn là chuỗi. Khai báo page: int làm FastAPI chuyển kiểu và kiểm tra giá trị ở bước nào?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#query-parameters",
+            "query-params#optional-parameters",
+            "query-params#defaults",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "query-params#required-query-parameters",
+            "query-params#defaults",
+            "dependencies#create-a-dependency-or-dependable",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "query-params#defaults",
+            "query-params#required-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-04",
+      "question": "So sánh việc khai báo một tham số truy vấn kiểu str không có giá trị mặc định với việc khai báo str | None = None. Trong trường hợp nào client buộc phải gửi tham số?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#required-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#defaults",
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "query-params#required-query-parameters",
+            "handling-errors#the-resulting-response",
+            "handling-errors#handling-errors",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#required-query-parameters",
+            "query-params#optional-parameters",
+            "handling-errors#the-resulting-response",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#defaults"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-05",
+      "question": "Viết một file Python FastAPI chạy độc lập với đầy đủ import và app. GET /flags nhận query parameter short kiểu bool, mặc định False, rồi trả JSON có đúng khóa short. Tôi muốn các giá trị on và false trên URL được xử lý thành boolean tương ứng.",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#query-parameter-type-conversion",
+            "dependencies#to-async-or-not-to-async"
+          ],
+          "first_hit": 4
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#query-parameter-type-conversion",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#query-parameters",
+            "query-params#required-query-parameters",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#query-parameter-type-conversion",
+            "dependencies#create-a-dependency-or-dependable",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        }
+      },
+      "generation": {
+        "answer": "Dưới đây là một file Python FastAPI chạy độc lập, bao gồm đầy đủ import và app, với endpoint GET /flags nhận tham số query `short` kiểu bool, mặc định là False. FastAPI tự động xử lý các giá trị như 'on' hoặc 'false' thành boolean tương ứng.\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/flags\")\nasync def get_flags(short: bool = False):\n    return {\"short\": short}\n```\n\nVí dụ: khi truy cập `/flags?short=on`, giá trị `on` sẽ được chuyển thành `True`, và khi truy cập `/flags?short=false`, giá trị `false` sẽ được chuyển thành `False` [1].",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "query-params#multiple-path-and-query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/query-params.md#L113"
+          }
+        ],
+        "insufficient_evidence": false,
+        "seconds": 46.51
+      }
+    },
+    {
+      "id": "qa-06",
+      "question": "Có thể khai báo cả path parameter và query parameter trong cùng một hàm route theo thứ tự bất kỳ không? FastAPI dùng thông tin nào để tách chúng?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "query-params#required-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#query-parameter-type-conversion"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#required-query-parameters"
+          ],
+          "first_hit": 3
+        }
+      }
+    },
+    {
+      "id": "qa-07",
+      "question": "Dependency injection trong FastAPI có nghĩa gì và dữ liệu từ một dependency đi vào hàm xử lý route như thế nào?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#dependencies",
+            "dependencies#simple-usage",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#fastapi-compatibility",
+            "dependencies#fastapi-plug-ins"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#fastapi-compatibility",
+            "dependencies#dependencies",
+            "dependencies#simple-usage",
+            "dependencies#what-is-dependency-injection",
+            "dependencies#first-steps"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#dependencies",
+            "dependencies#fastapi-compatibility",
+            "dependencies#simple-usage",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#what-is-dependency-injection"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-08",
+      "question": "Khi viết một hàm dependency, hàm đó có thể tự nhận các tham số của request giống một hàm route hay phải đọc request bằng tay?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#simple-usage",
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#fastapi-plug-ins"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "dependencies#simple-usage",
+            "handling-errors#install-custom-exception-handlers",
+            "dependencies#integrated-with-openapi",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#simple-usage",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#integrated-with-openapi",
+            "handling-errors#override-request-validation-exceptions",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 5
+        }
+      }
+    },
+    {
+      "id": "qa-09",
+      "question": "Viết một file Python FastAPI hoàn chỉnh với app. Dùng Annotated và Depends để tạo một kiểu dependency dùng lại cho GET /products và GET /customers. Cả hai route nhận limit kiểu int với mặc định 5 và trả JSON có đúng khóa limit.",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#to-async-or-not-to-async",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#share-annotated-dependencies",
+            "query-params#query-parameters",
+            "handling-errors#override-request-validation-exceptions",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "handling-errors#override-request-validation-exceptions",
+            "dependencies#simple-usage",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Dưới đây là một file Python hoàn chỉnh sử dụng FastAPI, với một dependency dùng lại cho cả route `/products` và `/customers`. Dependency này nhận tham số `limit` kiểu int với mặc định là 5 và trả về một dictionary có khóa `limit`.\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Depends, Query\n\napp = FastAPI()\n\nasync def common_parameters(limit: int = 5) -> dict:\n    return {\"limit\": limit}\n\n@app.get(\"/products\")\nasync def get_products(limit: int = Depends(common_parameters)) -> dict:\n    return {\"limit\": limit}\n\n@app.get(\"/customers\")\nasync def get_customers(limit: int = Depends(common_parameters)) -> dict:\n    return {\"limit\": limit}\n```\n\nVí dụ: Khi gọi `/products?limit=10`, sẽ trả về `{'limit': 10}`. [1]\n\n> Ghi chú: Dependency được định nghĩa bằng `Annotated` và `Depends` như trong tài liệu [1], và được sử dụng với tham số `limit` có giá trị mặc định 5. [1]",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "dependencies#create-a-dependency-or-dependable",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/dependencies/index.md#L28"
+          }
+        ],
+        "insufficient_evidence": false,
+        "seconds": 57.94
+      }
+    },
+    {
+      "id": "qa-10",
+      "question": "Nếu endpoint viết bằng async def, dependency có thể là hàm def đồng bộ không? Trường hợp endpoint viết bằng def với dependency async def thì sao?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#dependencies"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#what-is-dependency-injection",
+            "dependencies#first-steps",
+            "dependencies#fastapi-compatibility",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#fastapi-compatibility",
+            "dependencies#what-is-dependency-injection",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-11",
+      "question": "Các tham số khai báo bên trong một dependency có xuất hiện trong mô tả OpenAPI của endpoint đang dùng dependency đó không?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi",
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#integrated-with-openapi",
+            "dependencies#what-is-dependency-injection",
+            "dependencies#first-steps",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi",
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-12",
+      "question": "Sau khi tạo một hàm dependency, tôi có phải đăng ký hàm vào một registry hay một class riêng trước khi truyền cho Depends không?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#fastapi-plug-ins",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#import-depends",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#simple-usage",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#import-depends",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-13",
+      "question": "Viết một file Python FastAPI hoàn chỉnh với app. GET /widgets/{widget_id} chỉ tìm thấy ID known và trả JSON có đúng khóa widget_id. Với ID khác, dùng HTTPException để trả 404 và detail là Widget not found.",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#use-the-requestvalidationerror-body"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Dưới đây là một file Python hoàn chỉnh sử dụng FastAPI, với đường dẫn GET /widgets/{widget_id} chỉ trả về JSON có khóa widget_id nếu ID là known (ví dụ: 1), và nếu ID khác thì trả về lỗi 404 với thông báo 'Widget not found'.\n\n```python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\n@app.get(\"/widgets/{widget_id}\")\nasync def get_widget(widget_id: int):\n    known_ids = [1]\n    if widget_id not in known_ids:\n        raise HTTPException(\n            status_code=404,\n            detail=\"Widget not found\"\n        )\n    return {\"widget_id\": widget_id}\n```\n\nVí dụ: Khi gọi `/widgets/1`, sẽ trả về:\n```JSON\n{\\n  \"widget_id\": 1\\n}\n```\nKhi gọi `/widgets/2`, sẽ trả về lỗi 404 với nội dung:\n```JSON\n{\\n  \"detail\": \"Widget not found\"\\n}\n```\n[1]",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "handling-errors#the-resulting-response",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L44"
+          }
+        ],
+        "insufficient_evidence": false,
+        "seconds": 72.05
+      }
+    },
+    {
+      "id": "qa-14",
+      "question": "Nếu một hàm tiện ích được gọi bên trong route raise HTTPException, các câu lệnh còn lại của route có tiếp tục chạy không?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#import-httpexception",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-15",
+      "question": "Trong ví dụ FastAPI trả lỗi Item not found, client nhận status code gì và thông báo lỗi nằm dưới khóa nào của JSON?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#handling-errors",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#raise-an-httpexception-in-your-code"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#handling-errors",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#use-the-requestvalidationerror-body"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#handling-errors",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-16",
+      "question": "Viết một file Python FastAPI chạy độc lập có app. GET /blocked luôn raise HTTPException trả 400, detail là Blocked và thêm response header X-Error với giá trị blocked. Cho toàn bộ code.",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#the-resulting-response",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Dưới đây là mã Python hoàn chỉnh của một ứng dụng FastAPI chạy độc lập, trong đó đường dẫn GET /blocked luôn ném ra HTTPException với mã 400, chi tiết là 'Blocked' và thêm tiêu đề phản hồi X-Error với giá trị 'blocked'.\n\n```python\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.responses import Response\n\napp = FastAPI()\n\n@app.get(\"/blocked\")\nasync def blocked_route():\n    raise HTTPException(\n        status_code=400,\n        detail=\"Blocked\",\n        headers={\"X-Error\": \"blocked\"}\n    )\n```\n\nVí dụ: Khi truy cập `/blocked`, hệ thống sẽ trả về lỗi 400 với nội dung JSON: `{\"detail\": \"Blocked\"}` và tiêu đề `X-Error: blocked` [1].",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "handling-errors#override-the-httpexception-error-handler",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L156"
+          }
+        ],
+        "insufficient_evidence": false,
+        "seconds": 56.05
+      }
+    },
+    {
+      "id": "qa-17",
+      "question": "Làm sao dùng app.exception_handler để bắt một exception tự định nghĩa như UnicornException và trả JSONResponse cho client?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#handling-errors",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-18",
+      "question": "Trong handler của RequestValidationError, thuộc tính nào cho phép đọc request body lỗi để hiểu vì sao dữ liệu không hợp lệ?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-19",
+      "question": "HTTPException của FastAPI khác HTTPException của Starlette ở kiểu dữ liệu chấp nhận trong detail như thế nào?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#use-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": 1
+        }
+      }
+    },
+    {
+      "id": "qa-20",
+      "question": "Tôi muốn ghi log trong handler tùy chỉnh nhưng giữ lại phản hồi lỗi mặc định. Làm sao gọi lại http_exception_handler có sẵn của FastAPI?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": 2
+        }
+      }
+    },
+    {
+      "id": "qa-21",
+      "question": "Trong FastAPI, khai báo tham số UploadFile cho một form multipart như thế nào để nhận ảnh tải lên?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#optional-parameters",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#dependencies",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "seconds": 39.09
+      }
+    },
+    {
+      "id": "qa-22",
+      "question": "Cấu hình CORSMiddleware để cho phép một ứng dụng từ origin khác gửi yêu cầu tới FastAPI như thế nào?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "dependencies#fastapi-compatibility",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#dependencies",
+            "dependencies#simple-usage"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "dependencies#simple-usage",
+            "dependencies#integrated-with-openapi_1"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "seconds": 26.13
+      }
+    },
+    {
+      "id": "qa-23",
+      "question": "Dùng openpyxl để đổi màu nền của một ô trong tệp Excel như thế nào?",
+      "retrieval": {
+        "vector": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "dependencies#import-depends",
+            "dependencies#integrated-with-openapi"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "dependencies#import-depends",
+            "dependencies#integrated-with-openapi"
+          ],
+          "first_hit": null
+        }
+      },
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "seconds": 40.12
+      }
+    }
+  ],
+  "answer_strategy": "vector",
+  "answer_top_k": 3
+}
