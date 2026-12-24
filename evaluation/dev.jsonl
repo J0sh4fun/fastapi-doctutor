@@ -1,0 +1,6 @@
+{"id":"dev-001","question":"Hai endpoint cùng nhận skip và limit. Làm sao khai báo một lần để dùng chung?","expected_section_ids":["dependencies#share-annotated-dependencies"]}
+{"id":"dev-002","question":"Tôi muốn tham số tìm kiếm q có thể bỏ trống và mặc định là None. Viết kiểu dữ liệu thế nào?","expected_section_ids":["query-params#optional-parameters"]}
+{"id":"dev-003","question":"Nếu client không gửi tham số query bắt buộc thì FastAPI xử lý ra sao?","expected_section_ids":["query-params#required-query-parameters"]}
+{"id":"dev-004","question":"Không tìm thấy item theo ID thì có thể raise HTTPException để trả lỗi 404 kèm lời giải thích không?","expected_section_ids":["handling-errors#raise-an-httpexception-in-your-code","handling-errors#import-httpexception"]}
+{"id":"dev-005","question":"Tôi muốn thay đổi phản hồi mặc định cho RequestValidationError khi dữ liệu người dùng gửi lên không hợp lệ. Làm thế nào?","expected_section_ids":["handling-errors#override-request-validation-exceptions"]}
+{"id":"dev-006","question":"Nếu khai báo tham số short kiểu bool, FastAPI hiểu chuỗi true hoặc on trong URL thế nào?","expected_section_ids":["query-params#query-parameter-type-conversion"]}

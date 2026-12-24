@@ -1,0 +1,36 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build, test, and tooling artifacts
+/build/
+/dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+/coverage.xml
+/htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.streamlit/secrets.toml
+
+# Downloaded documentation, vector indexes, and local model files
+/data/
+/chroma_db/
+/.ollama/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# PLAN
+PLAN.md

@@ -1,0 +1,3 @@
+{"id": "v2-21", "question": "Khai báo BackgroundTasks thế nào để gửi email sau khi FastAPI đã trả phản hồi?", "expected_section_ids": []}
+{"id": "v2-22", "question": "Trong FastAPI, dùng StaticFiles và mount thế nào để phục vụ thư mục ảnh công khai?", "expected_section_ids": []}
+{"id": "v2-23", "question": "Dùng matplotlib để thay màu các cột và tiêu đề của biểu đồ như thế nào?", "expected_section_ids": []}
