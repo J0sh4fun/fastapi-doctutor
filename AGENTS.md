@@ -26,11 +26,11 @@ Use four-space indentation, `snake_case` for Python modules and functions, and `
 
 ## Testing and Evaluation
 
-Name test files `test_*.py` and test functions `test_*`. Compare vector, BM25, and hybrid retrieval on the same held-out questions. Report all three acceptance results:
+Name test files `test_*.py` and test functions `test_*`. Compare `auto`, vector, BM25, and hybrid retrieval on the v0.2 held-out questions in `evaluation/acceptance_v02.jsonl`. Use `auto` to report the three release criteria.
 
-- The correct section appears in the top five for at least 16 of 20 questions.
-- At least four of five code answers cite supporting text **and** pass the expected behavior check against the pinned FastAPI release.
-- All three out-of-scope answers acknowledge insufficient documentation.
+- At least 36 of 40 questions retrieve an accepted section in the top five.
+- At least nine of ten code answers cite supporting text, pass the expected behavior checks against the pinned FastAPI release, and honor explicit example requirements.
+- All ten out-of-scope answers acknowledge insufficient documentation.
 
 ## Commits and Pull Requests
 

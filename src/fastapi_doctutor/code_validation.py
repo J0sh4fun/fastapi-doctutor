@@ -2,20 +2,47 @@
 
 import ast
 import re
+from collections.abc import Iterator
 
 from pyflakes.checker import Checker
 from pyflakes.messages import UndefinedLocal, UndefinedName
 
-from .question import requested_id, requested_routes
+from .question import (
+    requested_alias,
+    requested_id,
+    requested_query_default,
+    requested_response_options,
+    requested_routes,
+    requires_request_body,
+)
 
 ROUTE_DECORATOR_TYPO = re.compile(
     r"^([ \t]*@\w+\.(?:get|post|put|patch|delete|head|options))"
-    r"[ \t]*=[ \t]*(?=['\"][^\n]*\)[ \t]*(?:#.*)?$)"
+    r"[ \t]*=[ \t]*(?=['\"])"
+)
+ENCODED_LINE_OR_STRING = re.compile(
+    r"(?P<string>'''(?:\\.|(?!''').)*'''|\"\"\"(?:\\.|(?!\"\"\").)*\"\"\"|"
+    r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")|\\r\\n|\\n",
+    re.DOTALL,
 )
 
 
+def restore_encoded_newlines(code: str) -> str:
+    """Restore double-encoded line breaks while preserving Python string literals."""
+    if "\n" in code or r"\n" not in code:
+        return code
+    try:
+        ast.parse(code)
+    except SyntaxError:
+        pass
+    else:
+        return code
+
+    return ENCODED_LINE_OR_STRING.sub(lambda match: match["string"] or "\n", code)
+
+
 def repair_route_decorators(code: str) -> str:
-    """Correct a misplaced equals sign only on Python's reported syntax-error line."""
+    """Repair a malformed literal decorator only on Python's reported syntax-error line."""
     lines = code.splitlines(keepends=True)
     candidate = code
     for _ in lines:
@@ -29,9 +56,36 @@ def repair_route_decorators(code: str) -> str:
             line, changed = ROUTE_DECORATOR_TYPO.subn(r"\1(", lines[index])
             if not changed:
                 break
+            try:
+                ast.parse(line.lstrip()[1:], mode="eval")
+            except SyntaxError:
+                if "#" not in line:
+                    body = line.rstrip("\r\n")
+                    line = body + ")" + line[len(body):]
             lines[index] = line
             candidate = "".join(lines)
     return code
+
+
+def _parameter_defaults(args: ast.arguments) -> Iterator[tuple[ast.arg, ast.expr | None]]:
+    yield from zip(reversed((*args.posonlyargs, *args.args)), reversed(args.defaults))
+    yield from zip(args.kwonlyargs, args.kw_defaults, strict=True)
+
+
+def _has_query_default(tree: ast.AST, name: str, default: str) -> bool:
+    for function in ast.walk(tree):
+        if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for parameter, value in _parameter_defaults(function.args):
+            if parameter.arg != name or value is None:
+                continue
+            if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "Query":
+                value = next((kw.value for kw in value.keywords if kw.arg == "default"), None) or (
+                    value.args[0] if value.args else None
+                )
+            if value is not None and ast.unparse(value) == default:
+                return True
+    return False
 
 
 def example_problem(code: str, question: str) -> str | None:
@@ -47,7 +101,7 @@ def example_problem(code: str, question: str) -> str | None:
 
     expected = set(requested_routes(question))
     declared = {
-        (node.func.attr, node.args[0].value)
+        (node.func.attr, node.args[0].value): (function, node)
         for function in ast.walk(tree)
         if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
         for node in function.decorator_list
@@ -58,7 +112,7 @@ def example_problem(code: str, question: str) -> str | None:
         and isinstance(node.args[0].value, str)
     }
     # Check literal route decorators when the example declares routes this way.
-    if declared and (missing := expected - declared):
+    if declared and (missing := expected - declared.keys()):
         method, path = sorted(missing)[0]
         return f"Thiếu route đúng theo đề bài: {method.upper()} {path}."
 
@@ -66,4 +120,47 @@ def example_problem(code: str, question: str) -> str | None:
         values = {node.value for node in ast.walk(tree) if isinstance(node, ast.Constant)}
         if item_id not in values:
             return f"Ví dụ phải giữ nguyên ID do người hỏi cung cấp: {item_id}."
+    if query := requested_query_default(question):
+        name, annotation, default = query
+        if not _has_query_default(tree, name, default):
+            return f"Giữ khai báo query parameter {name}: {annotation} = {default} theo đề bài."
+    if requires_request_body(question):
+        models = {
+            node.name for node in tree.body if isinstance(node, ast.ClassDef)
+            if any(ast.unparse(base) in ("BaseModel", "pydantic.BaseModel") for base in node.bases)
+        }
+        for route, (function, _) in declared.items():
+            if expected and route not in expected:
+                continue
+            for parameter, value in _parameter_defaults(function.args):
+                if (
+                    isinstance(parameter.annotation, ast.Name) and parameter.annotation.id in models
+                    and isinstance(value, ast.Constant) and value.value is None
+                ):
+                    return (f"Tham số body {parameter.arg} phải bắt buộc. Bỏ = None và đặt tham số này "
+                            "trước các tham số có giá trị mặc định.")
+    for option, value in requested_response_options(question).items():
+        if not any(
+            keyword.arg == option
+            and (ast.unparse(keyword.value) == value if value else ast.unparse(keyword.value) != "None")
+            for route, (_, decorator) in declared.items() if not expected or route in expected
+            for keyword in decorator.keywords
+        ):
+            argument = f"{option}={value}" if value else f"{option}=<lớp Pydantic đã khai báo>"
+            return f"Khai báo {argument} trong decorator route."
+    if alias := requested_alias(question):
+        if not any(
+            isinstance(node, ast.Name) and node.id == alias and isinstance(node.ctx, ast.Store)
+            for node in ast.walk(tree)
+        ):
+            return f"Ví dụ phải khai báo alias có tên {alias}."
+        for route in expected & declared.keys():
+            function, _ = declared[route]
+            annotations = (
+                parameter.annotation
+                for parameter in (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
+            )
+            if not any(isinstance(annotation, ast.Name) and annotation.id == alias for annotation in annotations):
+                method, path = route
+                return f"Hàm của {method.upper()} {path} phải dùng alias {alias} làm kiểu tham số."
     return None

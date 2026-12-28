@@ -8,14 +8,13 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
-from .question import asks_for_code, retrieval_query
+from .question import asks_for_code, requested_alias, requested_query_default, requested_response_options, retrieval_query
 from .rag import PYTHON_EXAMPLE
 
 STRATEGIES = ("auto", "vector", "bm25", "hybrid")
 DEFAULT_STRATEGY = "auto"
 ANSWER_TOP_K = 4
 FUSION_DEPTH = 10
-LEXICAL_CODE_SLOTS = 3
 RRF_CONSTANT = 60
 WORD = re.compile(r"\w+")
 
@@ -36,13 +35,26 @@ def _fuse(vector: list[Document], lexical: list[Document]) -> list[Document]:
     return [documents[key] for key in sorted(scores, key=scores.__getitem__, reverse=True)]
 
 
+def _code_ranking(
+    question: str, vector: list[Document], lexical: list[Document], hybrid: list[Document],
+) -> list[Document]:
+    # A named decorator option has a stronger evidence signal than generic model prose.
+    options = requested_response_options(question)
+    matches = [doc for doc in lexical if options.keys() & set(_tokens(doc.metadata.get("title", "")))]
+    # For explicit query contracts, keep lexical examples together before semantic matches.
+    terms_first = bool(requested_alias(question) or requested_query_default(question))
+    first = (*lexical[:2], *vector[:2]) if terms_first else (*lexical[:1], *vector[:2], *lexical[1:2])
+    return list({doc.metadata["section_id"]: doc for doc in (*matches, *first, *hybrid)}.values())
+
+
 class Retrieval:
-    def __init__(self, store: Chroma):
+    def __init__(self, store: Chroma, *, topic: str | None = None):
         self.store = store
+        self.topic_filter = {"topic": topic} if topic else None
 
     @cached_property
     def _passages(self) -> list[Document]:
-        index = self.store.get(include=["documents", "metadatas"])
+        index = self.store.get(where=self.topic_filter, include=["documents", "metadatas"])
         passages = [
             Document(page_content=text, metadata=metadata)
             for text, metadata in zip(index["documents"], index["metadatas"], strict=True)
@@ -67,21 +79,18 @@ class Retrieval:
         ranked = sorted(range(len(self._passages)), key=scores.__getitem__, reverse=True)
         return [self._passages[position] for position in ranked[:depth] if scores[position] > 0]
 
+    def _vector(self, query: str, depth: int) -> list[Document]:
+        filters = {"filter": self.topic_filter} if self.topic_filter else {}
+        return self.store.similarity_search(query, k=depth, **filters)
+
     def compare(self, question: str, k: int) -> dict[str, list[Document]]:
         code = asks_for_code(question)
         query = retrieval_query(question)
         depth = max(k, FUSION_DEPTH)
-        vector = self.store.similarity_search(query, k=depth)
+        vector = self._vector(query, depth)
         lexical = self._bm25(query, depth, code=code)
         hybrid = _fuse(vector, lexical)
-        # Preserve exact API matches even when several broad passages rank in both lists.
-        automatic = (
-            list({
-                item.metadata["section_id"]: item
-                for item in (*lexical[:LEXICAL_CODE_SLOTS], *hybrid)
-            }.values())
-            if code else vector
-        )
+        automatic = _code_ranking(question, vector, lexical, hybrid) if code else vector
         return {
             "auto": automatic[:k],
             "vector": vector[:k],
@@ -93,7 +102,7 @@ class Retrieval:
         code = asks_for_code(question)
         query = retrieval_query(question)
         if strategy == "vector" or (strategy == "auto" and not code):
-            return self.store.similarity_search(query, k=max(k, FUSION_DEPTH))[:k]
+            return self._vector(query, max(k, FUSION_DEPTH))[:k]
         if strategy == "bm25":
             return self._bm25(query, k, code=code)
         if strategy in ("auto", "hybrid"):

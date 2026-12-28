@@ -21,11 +21,35 @@ JSON_KEYS = re.compile(
     r"(?:\s*(?:,|và)\s*[\x60]?[A-Za-z_]\w*[\x60]?)*)",
     re.IGNORECASE,
 )
+ALIAS_NAME = re.compile(r"(?i:\balias\s+(?:(?:tên|là)\s+)?)(?:\x60([A-Za-z_]\w*)\x60|([A-Z]\w*))")
+QUERY_DEFAULT = re.compile(
+    r"\bquery(?:\s+parameter)?\s+[\x60]?([a-z_]\w*)[\x60]?\s+kiểu\s+"
+    r"(int|float|bool|str)\s*,?\s+mặc định\s+(None|True|False|-?\d+(?:\.\d+)?)\b"
+)
+RESPONSE_MODEL_OPTION = re.compile(
+    r"\b(không\s+)?(?:dùng|sử dụng|khai báo|truyền|đặt|bật)\s+[\x60]?"
+    r"(response_model_exclude_unset|response_model)\b(?:\s*=\s*(None|True|False)\b)?",
+    re.IGNORECASE,
+)
 SEARCH_BOILERPLATE = re.compile(
     r"\b(?:chạy độc lập|đầy đủ import(?: và app)?|có app|có đầy đủ import|"
     r"cho toàn bộ code|cho một ví dụ code đầy đủ|"
     r"viết (?:một )?(?:file|tệp|ứng dụng) (?:python )?fastapi(?: hoàn chỉnh)?)\b",
     re.IGNORECASE,
+)
+SEARCH_TERMS = (
+    (r"\b(?:thứ tự\s+(?:route|đường dẫn)|route\s+cố định|order\s+matters)\b",
+     "path parameters order matters fixed path before dynamic path"),
+    (r"\b(?:request\s+body|json\s+body|body\s+json|dữ liệu\s+yêu cầu)\b",
+     "request body declare model as a parameter Pydantic"),
+    (r"\b(?:tham số\s+đường dẫn|path\s+parameters?)\b", "path parameters"),
+    (r"(?:đường dẫn|path parameter).*(?:lỗi|không hợp lệ|không chuyển|gõ chữ)",
+     "path parameters data validation parsing error"),
+    (r"\b(?:lọc\s+trường|response_model\b.*(?:chỉ có|bỏ trường))", "response model data filtering"),
+    (r"\b(?:ưu tiên|hiệu lực|precedence)\b.*\bresponse_model\b|"
+     r"\bresponse_model\b.*\b(?:ưu tiên|hiệu lực|precedence)\b", "response model priority return type"),
+    (r"\b(?:headers?|retry-after)\b.*\b(?:http|lỗi|httpexception)\b|"
+     r"\b(?:http|lỗi|httpexception)\b.*\b(?:headers?|retry-after)\b", "add custom headers"),
 )
 
 
@@ -36,6 +60,32 @@ def requested_routes(question: str) -> list[tuple[str, str]]:
 def requested_id(question: str) -> str | None:
     match = ONLY_ID.search(question)
     return match[1] if match else None
+
+
+def requested_alias(question: str) -> str | None:
+    match = ALIAS_NAME.search(question) if re.search(r"\b(?:Depends|dependency)\b", question, re.I) else None
+    return (match[1] or match[2]) if match else None
+
+
+def requested_query_default(question: str) -> tuple[str, str, str] | None:
+    match = QUERY_DEFAULT.search(question)
+    return (match[1], match[2], match[3]) if match else None
+
+
+def requested_response_options(question: str) -> dict[str, str | None]:
+    return {
+        name.lower(): value.title() if value else ("True" if name.lower().endswith("_unset") else None)
+        for negation, name, value in RESPONSE_MODEL_OPTION.findall(question)
+        if not negation
+    }
+
+
+def requires_request_body(question: str) -> bool:
+    explicitly_optional = re.search(
+        r"\b(?:request )?body\s+(?:là\s+)?(?:không bắt buộc|tùy chọn|tuỳ chọn|có thể bỏ trống)\b",
+        question, re.I,
+    )
+    return not explicitly_optional and bool(re.search(r"\brequest body\b.*\bbắt buộc\b", question, re.I))
 
 
 def example_requirements(question: str) -> str:
@@ -50,6 +100,23 @@ def example_requirements(question: str) -> str:
         lines.append("JSON trả về chỉ có các khóa cấp cao " + json.dumps(values, ensure_ascii=False) + ".")
     if item_id := requested_id(question):
         lines.append("ID hợp lệ duy nhất do người hỏi đặt là chuỗi " + json.dumps(item_id) + ".")
+    alias = requested_alias(question)
+    if alias:
+        lines.append(
+            f"Gán {alias} = Annotated[kiểu_trả_về, Depends(hàm_dependency)]. "
+            f"Mỗi hàm route dùng một tham số có kiểu {alias}. Khai báo giá trị mặc định "
+            "trong hàm dependency và trả về giá trị nhận được từ dependency."
+        )
+    if default_query := requested_query_default(question):
+        name, annotation, default = default_query
+        owner = "dependency" if alias else "route"
+        lines.append(f"Trong chữ ký hàm {owner}, khai báo query parameter chính xác là {name}: {annotation} = {default}.")
+    if requires_request_body(question):
+        lines.append("Khai báo tham số request body với kiểu Pydantic và không đặt mặc định None. "
+                     "Đặt tham số bắt buộc trước các tham số có giá trị mặc định.")
+    for option, value in requested_response_options(question).items():
+        argument = f"{option}={value}" if value else f"{option}=<tên lớp Pydantic đã khai báo>"
+        lines.append(f"Truyền {argument} trực tiếp vào decorator route.")
     lines.append("Loại mọi tham số, khóa JSON và giá trị mẫu mà đề bài không yêu cầu.")
     return "\n".join(lines)
 
@@ -62,7 +129,8 @@ def asks_for_code(question: str) -> bool:
 
 
 def retrieval_query(question: str) -> str:
-    if not asks_for_code(question):
-        return question
-    focused = " ".join(SEARCH_BOILERPLATE.sub(" ", question).split()).strip(" .,")
-    return focused or question
+    focused = question
+    if asks_for_code(question):
+        focused = " ".join(SEARCH_BOILERPLATE.sub(" ", question).split()).strip(" .,") or question
+    terms = [text for pattern, text in SEARCH_TERMS if re.search(pattern, question, re.I)]
+    return " ".join([focused, *terms])
