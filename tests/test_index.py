@@ -1,15 +1,18 @@
+import json
+
+import pytest
 from langchain_core.documents import Document
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_ollama import OllamaEmbeddings
 
-from fastapi_doctutor.rag import EMBEDDING_MODEL, FastAPIEmbeddings, _build_store, _chroma
+from fastapi_doctutor.rag import EMBEDDING_MODEL, FastAPIEmbeddings, _build_store, _chroma, open_index
 
 
 def test_persistent_index_can_be_reopened_and_rebuilt_without_duplicates(tmp_path):
     embeddings = DeterministicFakeEmbedding(size=8)
     sections = [
-        Document(page_content="About query params", metadata={"section_id": "query#intro"}),
-        Document(page_content="About dependencies", metadata={"section_id": "deps#intro"}),
+        Document(page_content="About query params", metadata={"section_id": "query#intro", "topic": "query"}),
+        Document(page_content="About dependencies", metadata={"section_id": "deps#intro", "topic": "deps"}),
     ]
 
     first = _build_store(tmp_path, sections, embeddings, "digest")
@@ -19,6 +22,7 @@ def test_persistent_index_can_be_reopened_and_rebuilt_without_duplicates(tmp_pat
 
     assert matches[0].metadata["section_id"] == "deps#intro"
     assert first["section_count"] == first["added_count"] == 2
+    assert first["topics"] == ["deps", "query"]
     assert second["collection"] == first["collection"]
     assert second["added_count"] == 0
     assert len(reopened.get(include=[])["ids"]) == 2
@@ -39,3 +43,9 @@ def test_document_embeddings_skip_repeated_code_and_queries_keep_the_instruction
     assert embedded[0].strip() == "Share dependencies"
     assert embedded[1].startswith("Instruct: ")
     assert embedded[1].endswith("\nQuery: Làm sao dùng Depends?")
+
+
+def test_legacy_index_requires_reindexing(tmp_path):
+    (tmp_path / "index.json").write_text(json.dumps({"section_count": 33}), encoding="utf-8")
+    with pytest.raises(ValueError, match="chưa có đủ chủ đề"):
+        open_index(tmp_path, "http://localhost")

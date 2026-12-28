@@ -48,7 +48,9 @@ def compare(cases: list[dict], retrieval: Retrieval) -> tuple[list[dict], dict]:
     context = {}
     for case in cases:
         question = case["question"]
+        started = perf_counter()
         rankings = retrieval.compare(question, TOP_K)
+        retrieval_seconds = round(perf_counter() - started, 4)
         context[case["id"]] = rankings
         methods = {}
         for name, ranking in rankings.items():
@@ -57,12 +59,16 @@ def compare(cases: list[dict], retrieval: Retrieval) -> tuple[list[dict], dict]:
                 "section_ids": ids,
                 "first_hit": first_hit(ids, case["expected_section_ids"]),
             }
-        rows.append({"id": case["id"], "question": question, "retrieval": methods})
+        rows.append({
+            "id": case["id"], "question": question, "retrieval": methods,
+            "retrieval_seconds": retrieval_seconds,
+        })
     return rows, context
 
 
 def summarize(cases: list[dict], rows: list[dict]) -> dict:
     in_scope = {case["id"] for case in cases if case["expected_section_ids"]}
+    code_cases = {case["id"] for case in cases if case.get("checks")}
     summary = {}
     for name in STRATEGIES:
         ranks = [
@@ -75,11 +81,10 @@ def summarize(cases: list[dict], rows: list[dict]) -> dict:
             "hit_at_5": round(len(hits) / len(ranks), 4) if ranks else None,
             "mrr_at_5": round(sum(1 / rank for rank in hits) / len(ranks), 4) if ranks else None,
             "code_context_hits": sum(
-                1 for case, row in zip(cases, rows, strict=True)
-                if case.get("checks")
+                1 for row in rows if row["id"] in code_cases
                 and (row["retrieval"][name]["first_hit"] or TOP_K + 1) <= ANSWER_TOP_K
             ),
-            "code_total": sum(bool(case.get("checks")) for case in cases),
+            "code_total": len(code_cases),
         }
     return summary
 
@@ -128,7 +133,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path(os.getenv("DOCTUTOR_DATA_DIR", "data")))
     parser.add_argument("--ollama-url", default=os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_URL)
-    parser.add_argument("--answers", action="store_true", help="Ghi câu trả lời cho 5+3 ca nghiệm thu")
+    parser.add_argument("--answers", action="store_true", help="Ghi câu trả lời cho các ca code và ngoài phạm vi")
     parser.add_argument("--code-only", action="store_true", help="Chỉ sinh câu trả lời cho ca có kiểm thử Python")
     parser.add_argument("--strategy", choices=STRATEGIES, default=DEFAULT_STRATEGY)
     args = parser.parse_args()
@@ -153,6 +158,12 @@ def main() -> None:
         "comparison": comparison,
         "cases": rows,
     }
+    groups = sorted({case["group"] for case in cases if "group" in case})
+    if groups:
+        result["comparison_by_group"] = {
+            group: summarize([case for case in cases if case.get("group") == group], rows)
+            for group in groups
+        }
     if args.answers:
         result["answer_strategy"] = args.strategy
         result["answer_top_k"] = ANSWER_TOP_K

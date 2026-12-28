@@ -18,7 +18,10 @@ ARCHIVE_URL = (
 )
 TUTORIAL = "docs/en/docs/tutorial"
 TOPICS = {
+    "path-params": "path-params.md",
     "query-params": "query-params.md",
+    "body": "body.md",
+    "response-model": "response-model.md",
     "dependencies": "dependencies/index.md",
     "handling-errors": "handling-errors.md",
 }
@@ -97,6 +100,7 @@ def _split_page(markdown: str, topic: str, path: str) -> list[Document]:
                 page_content=" > ".join(name for _, name in parents) + "\n\n" + body,
                 metadata={
                     "fastapi_version": FASTAPI_VERSION,
+                    "topic": topic,
                     "section_id": f"{topic}#{anchor_id}",
                     "title": title,
                     "source_path": path,

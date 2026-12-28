@@ -1,0 +1,3144 @@
+{
+  "dataset": "acceptance_v02.jsonl",
+  "dataset_sha256": "77a3318edb8f4072e79977a307130a5881248f0d5c26afe634c081515640c54d",
+  "index": {
+    "fastapi_version": "0.128.0",
+    "collection": "fastapi-71b8f759f83f48d4a4875f8ddd2acd59d4a1957432a5ecf036c60d14a88714a9",
+    "embedding_model": "qwen3-embedding:0.6b",
+    "embedding_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "index_format": "section-prose-v1",
+    "topics": [
+      "body",
+      "dependencies",
+      "handling-errors",
+      "path-params",
+      "query-params",
+      "response-model"
+    ],
+    "section_count": 86
+  },
+  "python": "3.13.5",
+  "packages": {
+    "fastapi-doctutor": "0.2.0",
+    "chromadb": "1.5.9",
+    "fastapi": "0.128.0",
+    "httpx": "0.29.0",
+    "langchain-chroma": "1.2.0",
+    "langchain-core": "1.9.6",
+    "langchain-ollama": "1.2.0",
+    "markdown-it-py": "4.4.0",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4",
+    "pyflakes": "3.4.0",
+    "pytest": "9.2.0",
+    "rank-bm25": "0.2.2",
+    "streamlit": "1.69.0"
+  },
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "comparison": {
+    "auto": {
+      "hits": 39,
+      "total": 40,
+      "hit_at_5": 0.975,
+      "mrr_at_5": 0.8008,
+      "code_context_hits": 10,
+      "code_total": 10
+    },
+    "vector": {
+      "hits": 33,
+      "total": 40,
+      "hit_at_5": 0.825,
+      "mrr_at_5": 0.6654,
+      "code_context_hits": 4,
+      "code_total": 10
+    },
+    "bm25": {
+      "hits": 36,
+      "total": 40,
+      "hit_at_5": 0.9,
+      "mrr_at_5": 0.705,
+      "code_context_hits": 10,
+      "code_total": 10
+    },
+    "hybrid": {
+      "hits": 34,
+      "total": 40,
+      "hit_at_5": 0.85,
+      "mrr_at_5": 0.6808,
+      "code_context_hits": 4,
+      "code_total": 10
+    }
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "question": "Viết file Python cho GET /catalog với query parameter limit kiểu int, mặc định 10. Trả JSON chỉ có khóa limit.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "query-params#defaults",
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#recap",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "query-params#defaults",
+            "query-params#required-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#import-depends"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "body#request-body-path-query-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#fastapi-data-filtering",
+            "query-params#query-parameters"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.4266,
+      "generation": {
+        "answer": "Tạo một ứng dụng FastAPI với route GET /catalog, nhận tham số query limit kiểu int mặc định 10, trả về JSON chỉ chứa khóa 'limit'.\n\nNguồn [1] [2].\n\n~~~python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/catalog\")\nasync def read_catalog(limit: int = 10):\n    return {\"limit\": limit}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "query-params#query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/query-params.md#L1"
+          },
+          {
+            "number": 2,
+            "section_id": "query-params#defaults",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/query-params.md#L31"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "query-params#query-parameters",
+          "query-params#defaults",
+          "response-model#fastapi-data-filtering",
+          "body#results"
+        ],
+        "seconds": 53.89
+      },
+      "generation_run": "validated_contract",
+      "previous_generation": {
+        "answer": "Tạo một ứng dụng FastAPI với route GET /catalog, nhận tham số query limit kiểu int mặc định 10, trả về JSON chỉ chứa khóa 'limit'.\n\nNguồn [1] [4].\n\nChưa xác minh được ví dụ Python cho yêu cầu này.",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "query-params#query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/query-params.md#L1"
+          },
+          {
+            "number": 4,
+            "section_id": "query-params#defaults",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/query-params.md#L31"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "query-params#query-parameters",
+          "response-model#fastapi-data-filtering",
+          "body#results",
+          "query-params#defaults"
+        ],
+        "seconds": 62.24
+      }
+    },
+    {
+      "id": "c02",
+      "question": "Tham số query có thể bỏ trống và nhận giá trị mặc định None nếu khai báo thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#required-query-parameters",
+            "body#request-body-path-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#required-query-parameters",
+            "body#request-body-path-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "body#request-body-path-query-parameters",
+            "body#create-your-data-model",
+            "query-params#required-query-parameters",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#required-query-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2682
+    },
+    {
+      "id": "c03",
+      "question": "FastAPI chuyển query parameter kiểu bool từ on, yes và 1 như thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "query-params#query-parameter-type-conversion",
+            "query-params#optional-parameters",
+            "body#request-body-path-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "query-params#query-parameter-type-conversion",
+            "query-params#optional-parameters",
+            "body#request-body-path-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#query-parameter-type-conversion",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#required-query-parameters",
+            "query-params#defaults",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#query-parameter-type-conversion",
+            "body#request-body-path-query-parameters",
+            "query-params#optional-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#required-query-parameters"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2505
+    },
+    {
+      "id": "c04",
+      "question": "Nếu query parameter không có giá trị mặc định thì nó có bắt buộc không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#required-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#defaults",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "query-params#required-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#defaults",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "query-params#required-query-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "body#declare-it-as-a-parameter"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#required-query-parameters",
+            "query-params#optional-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#defaults"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2575
+    },
+    {
+      "id": "c05",
+      "question": "Viết file Python cho GET /albums và GET /artists. Dùng chung một alias tên `LimitDep` bằng Annotated và Depends cho query limit kiểu int mặc định 7. Cả hai route trả JSON chỉ có khóa limit.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#import-depends",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#create-a-dependency-or-dependable",
+            "response-model#fastapi-data-filtering",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "response-model#recap",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#import-depends",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "query-params#query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#multiple-path-and-query-parameters",
+            "body#request-body-path-query-parameters",
+            "dependencies#import-depends",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.4113,
+      "generation": {
+        "answer": "Tạo một alias `LimitDep` bằng `Annotated[dict, Depends(common_parameters)]` với hàm `common_parameters` nhận tham số `limit: int = 7` và trả về dict chỉ chứa khóa 'limit'. Cả hai route GET /albums và GET /artists đều sử dụng `LimitDep` để trả về JSON chỉ có khóa 'limit'.\n\nNguồn [2] [3] [4].\n\n~~~python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\nasync def common_parameters(q: str | None = None, skip: int = 0, limit: int = 7):\n    return {\"limit\": limit}\n\nLimitDep = Annotated[dict, Depends(common_parameters)]\n\n@app.get(\"/albums\")\nasync def read_albums(limit: LimitDep):\n    return limit\n\n@app.get(\"/artists\")\nasync def read_artists(limit: LimitDep):\n    return limit\n~~~",
+        "citations": [
+          {
+            "number": 2,
+            "section_id": "dependencies#share-annotated-dependencies",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/dependencies/index.md#L117"
+          },
+          {
+            "number": 3,
+            "section_id": "dependencies#create-a-dependency-or-dependable",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/dependencies/index.md#L28"
+          },
+          {
+            "number": 4,
+            "section_id": "response-model#fastapi-data-filtering",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L160"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "dependencies#import-depends",
+          "dependencies#share-annotated-dependencies",
+          "dependencies#create-a-dependency-or-dependable",
+          "response-model#fastapi-data-filtering"
+        ],
+        "seconds": 61.77
+      },
+      "generation_run": "validated_contract",
+      "previous_generation": {
+        "answer": "Tạo một alias `LimitDep` bằng `Annotated` và `Depends` để chia sẻ tham số `limit` kiểu int mặc định 7, sau đó sử dụng nó trong hai route GET /albums và GET /artists để trả về JSON chỉ có khóa 'limit'.\n\nNguồn [4].\n\n~~~python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef common_parameters(q: str | None = None, skip: int = 0, limit: int = 7):\n    return {\"q\": q, \"skip\": skip, \"limit\": limit}\n\n\nLimitDep = Annotated[dict, Depends(common_parameters)]\n\n@app.get(\"/albums\")\nasync def read_albums(limit: int = Depends(lambda: 7)):\n    return {\"limit\": limit}\n\n@app.get(\"/artists\")\nasync def read_artists(limit: int = Depends(lambda: 7)):\n    return {\"limit\": limit}\n~~~",
+        "citations": [
+          {
+            "number": 4,
+            "section_id": "dependencies#share-annotated-dependencies",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/dependencies/index.md#L117"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "dependencies#import-depends",
+          "dependencies#create-a-dependency-or-dependable",
+          "response-model#fastapi-data-filtering",
+          "dependencies#share-annotated-dependencies"
+        ],
+        "seconds": 65.07
+      }
+    },
+    {
+      "id": "c06",
+      "question": "`Depends` được FastAPI gọi ở đâu khi khai báo dependency trên chữ ký route?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#dependencies"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#dependencies"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#import-depends",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#share-annotated-dependencies",
+            "dependencies#fastapi-compatibility"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2583
+    },
+    {
+      "id": "c07",
+      "question": "Dependency dùng def có chạy được với route async def và ngược lại không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#dependencies"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "dependencies#simple-usage",
+            "dependencies#dependencies"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#what-is-dependency-injection",
+            "dependencies#first-steps",
+            "dependencies#fastapi-compatibility",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#to-async-or-not-to-async",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#simple-usage",
+            "dependencies#dependencies",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.221
+    },
+    {
+      "id": "c08",
+      "question": "Các tham số query khai báo trong dependency có xuất hiện trên OpenAPI không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#integrated-with-openapi",
+            "path-params#openapi-support",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#optional-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#integrated-with-openapi",
+            "path-params#openapi-support",
+            "dependencies#create-a-dependency-or-dependable",
+            "query-params#optional-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#integrated-with-openapi",
+            "dependencies#declare-the-dependency-in-the-dependant",
+            "path-params#openapi-support"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#create-a-dependency-or-dependable",
+            "dependencies#integrated-with-openapi",
+            "path-params#openapi-support",
+            "dependencies#declare-the-dependency-in-the-dependant"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2501
+    },
+    {
+      "id": "c09",
+      "question": "Viết file Python cho GET /busy. Raise HTTPException với status 503, detail Busy, và header Retry-After mang giá trị 15.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#add-custom-headers",
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#results",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#add-custom-headers",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#import-httpexception",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#raise-an-httpexception-in-your-code"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.3455,
+      "generation": {
+        "answer": "Tạo một ứng dụng FastAPI với route GET /busy, trả về lỗi 503 với chi tiết 'Busy' và header Retry-After là 15.\n\nNguồn [1].\n\n~~~python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\n@app.get(\"/busy\")\nasync def get_busy():\n    raise HTTPException(\n        status_code=503,\n        detail=\"Busy\",\n        headers={\"Retry-After\": \"15\"}\n    )\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "handling-errors#add-custom-headers",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L72"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "handling-errors#add-custom-headers",
+          "handling-errors#the-resulting-response",
+          "handling-errors#import-httpexception",
+          "handling-errors#install-custom-exception-handlers"
+        ],
+        "seconds": 72.81
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "c10",
+      "question": "Khi không tìm thấy item, dùng HTTPException bằng cú pháp raise ở đâu để trả 404?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#import-httpexception",
+            "handling-errors#use-httpexception",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#import-httpexception",
+            "handling-errors#use-httpexception",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#raise-an-httpexception-in-your-code",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#use-httpexception"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.26
+    },
+    {
+      "id": "c11",
+      "question": "Có thể truyền object JSON cho thuộc tính detail của HTTPException không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "body#create-your-data-model",
+            "handling-errors#import-httpexception",
+            "handling-errors#use-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#the-resulting-response",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#use-httpexception"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2146
+    },
+    {
+      "id": "c12",
+      "question": "Muốn thêm handler riêng bằng `@app.exception_handler(UnicornException)` thì định nghĩa thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#reuse-fastapis-exception-handlers",
+            "handling-errors#override-the-default-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#import-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2546
+    },
+    {
+      "id": "c13",
+      "question": "Tôi muốn thay xử lý mặc định của RequestValidationError để trả PlainTextResponse.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.2256
+    },
+    {
+      "id": "c14",
+      "question": "Đọc `exc.body` khi RequestValidationError xảy ra để xem request body lỗi thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#request-body-path-parameters",
+            "body#without-pydantic"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#request-body-path-parameters",
+            "body#without-pydantic"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "body#declare-it-as-a-parameter"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "body#import-pydantics-basemodel"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.3042
+    },
+    {
+      "id": "c15",
+      "question": "FastAPI HTTPException và Starlette HTTPException khác nhau ở kiểu detail thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response",
+            "handling-errors#install-custom-exception-handlers",
+            "handling-errors#override-the-default-exception-handlers"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#the-resulting-response",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#use-httpexception"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#fastapis-httpexception-vs-starlettes-httpexception",
+            "handling-errors#the-resulting-response",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#import-httpexception",
+            "handling-errors#install-custom-exception-handlers"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2399
+    },
+    {
+      "id": "c16",
+      "question": "Viết file Python cho GET /books/{book_id}. Dùng path parameter book_id kiểu int và trả JSON chỉ có khóa book_id. Giá trị không chuyển được thành int phải bị FastAPI từ chối.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "path-params#documentation",
+            "body#request-body-path-parameters",
+            "path-params#data-validation",
+            "path-params#data-conversion"
+          ],
+          "first_hit": 4
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#documentation",
+            "body#request-body-path-parameters",
+            "path-params#data-validation",
+            "path-params#data-conversion",
+            "body#results"
+          ],
+          "first_hit": 3
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#query-parameters",
+            "path-params#data-validation",
+            "path-params#path-parameters-with-types",
+            "path-params#recap",
+            "path-params#data-conversion"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#data-validation",
+            "path-params#data-conversion",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "handling-errors#override-request-validation-exceptions"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.4053,
+      "generation": {
+        "answer": "Viết file Python cho GET /books/{book_id} với path parameter book_id kiểu int và trả về JSON chỉ có khóa book_id. Nếu giá trị không thể chuyển thành int thì FastAPI sẽ từ chối yêu cầu và trả về lỗi validation.\n\nNguồn [2] [4].\n\n~~~python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/books/{book_id}\")\nasync def read_book(book_id: int):\n    return {\"book_id\": book_id}\n~~~",
+        "citations": [
+          {
+            "number": 2,
+            "section_id": "path-params#documentation",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/path-params.md#L79"
+          },
+          {
+            "number": 4,
+            "section_id": "path-params#data-validation",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/path-params.md#L45"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "query-params#query-parameters",
+          "path-params#documentation",
+          "body#request-body-path-parameters",
+          "path-params#data-validation"
+        ],
+        "seconds": 43.04
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "c17",
+      "question": "Kiểu int trên path parameter làm FastAPI chuyển chuỗi \"3\" thành số như thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#documentation",
+            "path-params#data-validation",
+            "path-params#path-parameters-with-types",
+            "path-params#data-conversion",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 3
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#documentation",
+            "path-params#data-validation",
+            "path-params#path-parameters-with-types",
+            "path-params#data-conversion",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 3
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#data-conversion",
+            "body#request-body-path-query-parameters",
+            "path-params#path-parameters-with-types",
+            "query-params#required-query-parameters",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#data-conversion",
+            "path-params#path-parameters-with-types",
+            "path-params#data-validation",
+            "body#request-body-path-query-parameters",
+            "path-params#openapi-support"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2586
+    },
+    {
+      "id": "c18",
+      "question": "Điều gì xảy ra khi gõ chữ thay cho số trong path parameter kiểu int?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#documentation",
+            "path-params#path-parameters",
+            "path-params#data-validation",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 4
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#documentation",
+            "path-params#path-parameters",
+            "path-params#data-validation",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 4
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "query-params#required-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "body#request-body-path-query-parameters",
+            "path-params#data-validation"
+          ],
+          "first_hit": 5
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#data-validation",
+            "path-params#path-convertor",
+            "path-params#predefined-values",
+            "path-params#openapi-support"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.2607
+    },
+    {
+      "id": "c19",
+      "question": "Dùng kiểu `str, Enum` để giới hạn danh sách giá trị hợp lệ của path parameter được không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#predefined-values",
+            "path-params#working-with-python-enumerations",
+            "path-params#declare-a-path-parameter",
+            "path-params#return-enumeration-members",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#predefined-values",
+            "path-params#working-with-python-enumerations",
+            "path-params#declare-a-path-parameter",
+            "path-params#return-enumeration-members",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#create-an-enum-class",
+            "path-params#declare-a-path-parameter",
+            "path-params#predefined-values",
+            "query-params#required-query-parameters",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#predefined-values",
+            "path-params#declare-a-path-parameter",
+            "path-params#return-enumeration-members",
+            "body#request-body-path-query-parameters",
+            "path-params#openapi-support"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2644
+    },
+    {
+      "id": "c20",
+      "question": "Viết file Python cho GET /members/me và GET /members/{member_id}. Route cố định trả {\"member\":\"current\"}. Route động nhận member_id kiểu str và trả {\"member\": member_id}. Khai báo theo thứ tự để /members/me luôn vào route cố định.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#order-matters",
+            "body#request-body-path-parameters",
+            "body#results",
+            "path-params#compare-enumeration-members",
+            "path-params#return-enumeration-members"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#results",
+            "body#request-body-path-query-parameters",
+            "path-params#documentation",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#order-matters",
+            "path-params#compare-enumeration-members",
+            "path-params#return-enumeration-members",
+            "path-params#working-with-python-enumerations",
+            "path-params#path-parameters-containing-paths"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#return-enumeration-members",
+            "body#request-body-path-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#order-matters",
+            "body#results"
+          ],
+          "first_hit": 4
+        }
+      },
+      "retrieval_seconds": 0.4932,
+      "generation": {
+        "answer": "Khai báo route /members/me trước để đảm bảo nó luôn được gọi trước route động /members/{member_id}, vì thứ tự xử lý path operation quan trọng.\n\nNguồn [1].\n\n~~~python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/members/me\")\nasync def read_member_me():\n    return {\"member\": \"current\"}\n\n@app.get(\"/members/{member_id}\")\nasync def read_member(member_id: str):\n    return {\"member\": member_id}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "path-params#order-matters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/path-params.md#L111"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "path-params#order-matters",
+          "body#request-body-path-parameters",
+          "body#results",
+          "path-params#compare-enumeration-members"
+        ],
+        "seconds": 43.15
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "c21",
+      "question": "Cú pháp `{file_path:path}` có cho phép path parameter chứa thêm dấu gạch chéo không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#path-convertor",
+            "path-params#openapi-support",
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#path-parameters",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#path-convertor",
+            "path-params#openapi-support",
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#path-parameters",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#path-parameters-containing-paths",
+            "path-params#path-convertor",
+            "path-params#declare-a-path-parameter",
+            "path-params#predefined-values",
+            "path-params#openapi-support"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#path-convertor",
+            "path-params#path-parameters-containing-paths",
+            "path-params#openapi-support",
+            "path-params#declare-a-path-parameter",
+            "path-params#working-with-python-enumerations"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2685
+    },
+    {
+      "id": "c22",
+      "question": "FastAPI tự tạo tài liệu cho path parameter kiểu int từ type annotation thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#documentation",
+            "path-params#data-validation",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#documentation",
+            "path-params#data-validation",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#declare-a-path-parameter",
+            "path-params#path-parameters-with-types",
+            "query-params#required-query-parameters",
+            "body#request-body-path-query-parameters",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "path-params#path-parameters-with-types",
+            "path-params#data-validation",
+            "body#request-body-path-query-parameters",
+            "path-params#declare-a-path-parameter",
+            "path-params#openapi-support"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2333
+    },
+    {
+      "id": "c23",
+      "question": "Khai báo một Pydantic BaseModel làm tham số hàm route để FastAPI đọc request body JSON bằng cách nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-query-parameters",
+            "response-model#response-model-parameter",
+            "body#without-pydantic"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-query-parameters",
+            "response-model#response-model-parameter",
+            "body#without-pydantic"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#request-body",
+            "body#request-body-path-parameters",
+            "body#create-your-data-model",
+            "body#without-pydantic"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "body#request-body"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.3314
+    },
+    {
+      "id": "c24",
+      "question": "Viết file Python cho POST /notes nhận request body bằng Pydantic BaseModel. Model có title kiểu str bắt buộc và pinned kiểu bool mặc định False. Route trả lại model nhận được.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#declare-it-as-a-parameter",
+            "body#results",
+            "body#import-pydantics-basemodel",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "body#import-pydantics-basemodel",
+            "body#without-pydantic",
+            "response-model#response-model-parameter",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "body#declare-it-as-a-parameter",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#request-body-path-query-parameters",
+            "body#create-your-data-model",
+            "body#use-the-model"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-query-parameters",
+            "body#request-body-path-parameters",
+            "response-model#response-model-parameter",
+            "body#results"
+          ],
+          "first_hit": 5
+        }
+      },
+      "retrieval_seconds": 0.3995,
+      "generation": {
+        "answer": "Tạo một route POST tại /notes nhận request body với mô hình Pydantic có tham số title kiểu str bắt buộc và pinned kiểu bool mặc định False, trả về mô hình đã nhận.\n\nNguồn [1] [2] [3] [4].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Note(BaseModel):\n    title: str\n    pinned: bool = False\n\n@app.post(\"/notes\")\nasync def create_note(note: Note):\n    return note\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#declare-it-as-a-parameter",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L58"
+          },
+          {
+            "number": 2,
+            "section_id": "body#results",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L66"
+          },
+          {
+            "number": 3,
+            "section_id": "body#import-pydantics-basemodel",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L21"
+          },
+          {
+            "number": 4,
+            "section_id": "handling-errors#use-the-requestvalidationerror-body",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L180"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#declare-it-as-a-parameter",
+          "body#results",
+          "body#import-pydantics-basemodel",
+          "handling-errors#use-the-requestvalidationerror-body"
+        ],
+        "seconds": 23.69
+      },
+      "generation_run": "validated_contract",
+      "previous_generation": {
+        "answer": "Tạo một route POST tại /notes nhận request body với mô hình Pydantic gồm title kiểu str bắt buộc và pinned kiểu bool mặc định là False, và trả về mô hình đã nhận.\n\nNguồn [1] [2] [3] [4].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Note(BaseModel):\n    title: str\n    pinned: bool = False\n\n@app.post(\"/notes\")\nasync def create_note(note: Note):\n    return note\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#declare-it-as-a-parameter",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L58"
+          },
+          {
+            "number": 2,
+            "section_id": "body#results",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L66"
+          },
+          {
+            "number": 3,
+            "section_id": "body#import-pydantics-basemodel",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L21"
+          },
+          {
+            "number": 4,
+            "section_id": "handling-errors#use-the-requestvalidationerror-body",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L180"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#declare-it-as-a-parameter",
+          "body#results",
+          "body#import-pydantics-basemodel",
+          "handling-errors#use-the-requestvalidationerror-body"
+        ],
+        "seconds": 41.6
+      }
+    },
+    {
+      "id": "c25",
+      "question": "Trường trong BaseModel có giá trị mặc định None khác trường không có giá trị mặc định ra sao khi nhận request body?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#without-pydantic",
+            "body#request-body-path-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "body#create-your-data-model"
+          ],
+          "first_hit": 5
+        },
+        "vector": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#without-pydantic",
+            "body#request-body-path-parameters",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "body#create-your-data-model"
+          ],
+          "first_hit": 5
+        },
+        "bm25": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-query-parameters",
+            "body#create-your-data-model",
+            "body#request-body",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 3
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#import-pydantics-basemodel",
+            "body#request-body-path-query-parameters",
+            "body#request-body-path-parameters",
+            "body#create-your-data-model",
+            "body#without-pydantic"
+          ],
+          "first_hit": 4
+        }
+      },
+      "retrieval_seconds": 0.3269
+    },
+    {
+      "id": "c26",
+      "question": "FastAPI tạo JSON Schema cho request body và đưa vào OpenAPI ở bước nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#results",
+            "body#request-body-path-parameters",
+            "body#automatic-docs",
+            "body#request-body-path-query-parameters",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "body#request-body-path-parameters",
+            "body#automatic-docs",
+            "body#request-body-path-query-parameters",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "body#results",
+            "body#automatic-docs",
+            "body#request-body",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#results",
+            "body#automatic-docs",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#request-body"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2747
+    },
+    {
+      "id": "c27",
+      "question": "Làm sao đọc thuộc tính của Pydantic model bên trong hàm xử lý để dùng lại giá trị từ request body?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "response-model#response-model-parameter",
+            "body#import-pydantics-basemodel"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "response-model#response-model-parameter",
+            "body#import-pydantics-basemodel"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body",
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "body#declare-it-as-a-parameter"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#without-pydantic",
+            "body#import-pydantics-basemodel",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.3345
+    },
+    {
+      "id": "c28",
+      "question": "Viết file Python cho POST /quotes. Nhận JSON bằng Pydantic BaseModel với price kiểu float bắt buộc. Trả JSON chỉ có khóa total bằng price nhân 2.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#create-your-data-model",
+            "body#results",
+            "body#request-body-path-query-parameters",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "body#request-body-path-query-parameters",
+            "response-model#fastapi-data-filtering",
+            "body#without-pydantic",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "body#create-your-data-model",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#response-model-encoding-parameters",
+            "body#import-pydantics-basemodel",
+            "response-model#using-lists-instead-of-sets"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#response-model-encoding-parameters",
+            "response-model#response-model-include-and-response-model-exclude",
+            "body#import-pydantics-basemodel",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "body#results"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.317,
+      "generation": {
+        "answer": "Viết file Python cho POST /quotes. Nhận JSON bằng Pydantic BaseModel với price kiểu float bắt buộc. Trả JSON chỉ có khóa total bằng price nhân 2.\n\nNguồn [1] [3].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass QuoteRequest(BaseModel):\n    price: float\n\n@app.post(\"/quotes\")\ndef create_quote(quote: QuoteRequest):\n    return {\"total\": quote.price * 2}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#create-your-data-model",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L27"
+          },
+          {
+            "number": 3,
+            "section_id": "body#request-body-path-query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L140"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#create-your-data-model",
+          "body#results",
+          "body#request-body-path-query-parameters",
+          "response-model#use-the-response-model-exclude-unset-parameter"
+        ],
+        "seconds": 22.42
+      },
+      "generation_run": "validated_contract",
+      "previous_generation": {
+        "answer": "Tạo một mô hình Pydantic với trường price kiểu float bắt buộc, sau đó sử dụng route POST /quotes để nhận dữ liệu và trả về JSON chỉ có khóa 'total' với giá trị là price nhân 2.\n\nNguồn [1] [3].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass QuoteRequest(BaseModel):\n    price: float\n\napp = FastAPI()\n\n@app.post('/quotes')\nasync def create_quote(request: QuoteRequest):\n    return {'total': request.price * 2}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#create-your-data-model",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L27"
+          },
+          {
+            "number": 3,
+            "section_id": "body#request-body-path-query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L140"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#create-your-data-model",
+          "body#results",
+          "body#request-body-path-query-parameters",
+          "response-model#use-the-response-model-exclude-unset-parameter"
+        ],
+        "seconds": 113.78
+      }
+    },
+    {
+      "id": "c29",
+      "question": "Khi vừa có return type annotation vừa có response_model trên decorator, FastAPI ưu tiên cấu hình nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#response-model-priority",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter",
+            "response-model#return-a-response-directly",
+            "response-model#response-model-return-type"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#response-model-priority",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter",
+            "response-model#return-a-response-directly",
+            "response-model#response-model-return-type"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#response-model-priority",
+            "response-model#recap",
+            "response-model#response-model-parameter",
+            "response-model#disable-response-model",
+            "response-model#return-a-response-directly"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#response-model-priority",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter",
+            "response-model#recap",
+            "response-model#return-a-response-directly"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2784
+    },
+    {
+      "id": "c30",
+      "question": "Dùng `response_model=None` có tắt việc FastAPI tạo response model từ type annotation không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#response-model-priority",
+            "response-model#response-model-parameter",
+            "response-model#recap",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#response-model-priority",
+            "response-model#response-model-parameter",
+            "response-model#recap",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#response-model-priority",
+            "response-model#response-model-parameter",
+            "response-model#response-model-encoding-parameters",
+            "response-model#return-a-response-directly"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#response-model-priority",
+            "response-model#response-model-parameter",
+            "response-model#recap",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.242
+    },
+    {
+      "id": "c31",
+      "question": "Viết file Python cho GET /profile. Dùng response_model là một Pydantic model với trường name kiểu str. Hàm trả dict có name là Linh và internal_note là draft, nhưng JSON phản hồi chỉ có khóa name.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#response-model-parameter",
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "body#create-your-data-model",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "response-model#response-model-parameter",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#recap"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#response-model-parameter",
+            "body#create-your-data-model",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#using-lists-instead-of-sets",
+            "response-model#use-the-response-model-exclude-unset-parameter"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#response-model-parameter",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#disable-response-model",
+            "response-model#response-model-encoding-parameters",
+            "response-model#add-an-output-model"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.4182,
+      "generation": {
+        "answer": "Đã khai báo lớp Pydantic Profile với trường name kiểu str và sử dụng response_model trong decorator @app.get(\"/profile\") để chỉ định kiểu trả về. Dữ liệu trả về là một dict có khóa name giá trị 'Linh', và FastAPI sẽ lọc chỉ giữ các trường được khai báo trong model, do đó không bao gồm internal_note trong JSON phản hồi.\n\nNguồn [1] [2] [4].\n\nChưa xác minh được ví dụ Python cho yêu cầu này.",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "response-model#response-model-parameter",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L22"
+          },
+          {
+            "number": 2,
+            "section_id": "response-model#fastapi-data-filtering",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L160"
+          },
+          {
+            "number": 4,
+            "section_id": "body#create-your-data-model",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L27"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "response-model#response-model-parameter",
+          "response-model#fastapi-data-filtering",
+          "body#results",
+          "body#create-your-data-model"
+        ],
+        "seconds": 61.26
+      },
+      "generation_run": "validated_contract",
+      "previous_generation": {
+        "answer": "Viết file Python cho GET /profile với response_model là một Pydantic model có trường name kiểu str, và hàm trả về dict có name là 'Linh' và internal_note là 'draft', nhưng JSON phản hồi chỉ có khóa name do FastAPI thực hiện lọc dữ liệu theo model.\n\nNguồn [1] [2] [4].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Profile(BaseModel):\n    name: str\n\n@app.get(\"/profile\")\nasync def get_profile() -> Profile:\n    return {'name': 'Linh', 'internal_note': 'draft'}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "response-model#response-model-parameter",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L22"
+          },
+          {
+            "number": 2,
+            "section_id": "response-model#fastapi-data-filtering",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L160"
+          },
+          {
+            "number": 4,
+            "section_id": "body#create-your-data-model",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L27"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "response-model#response-model-parameter",
+          "response-model#fastapi-data-filtering",
+          "body#results",
+          "body#create-your-data-model"
+        ],
+        "seconds": 126.08
+      }
+    },
+    {
+      "id": "c32",
+      "question": "`response_model_exclude_unset` làm gì với trường mặc định mà dữ liệu đầu vào chưa khai báo?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#recap",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#recap",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#recap",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 2
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#response-model-include-and-response-model-exclude"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2607
+    },
+    {
+      "id": "c33",
+      "question": "Trường được gán tường minh cùng giá trị mặc định vẫn xuất hiện khi bật response_model_exclude_unset không?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#recap",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 2
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#recap",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#recap",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 3
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults",
+            "response-model#response-model-encoding-parameters"
+          ],
+          "first_hit": 3
+        }
+      },
+      "retrieval_seconds": 0.2587
+    },
+    {
+      "id": "c34",
+      "question": "Viết file Python cho GET /summary với Pydantic response_model gồm title kiểu str và archived kiểu bool mặc định False. Bật response_model_exclude_unset. Hàm trả dict chỉ có title là Notes, và phản hồi phải bỏ archived.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#disable-response-model",
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "response-model#invalid-return-type-annotations"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "body#results",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#recap",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#invalid-return-type-annotations",
+            "response-model#response-model-parameter",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap"
+          ],
+          "first_hit": 4
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#disable-response-model",
+            "response-model#recap",
+            "response-model#fastapi-data-filtering",
+            "response-model#response-model-parameter",
+            "response-model#use-the-response-model-exclude-unset-parameter"
+          ],
+          "first_hit": 5
+        }
+      },
+      "retrieval_seconds": 0.4249,
+      "generation": {
+        "answer": "Tạo một route GET tại /summary với response_model là một đối tượng chứa title kiểu str và archived kiểu bool mặc định False, và bật response_model_exclude_unset để loại bỏ các trường chưa được thiết lập, chỉ giữ lại title và bỏ đi trường archived trong phản hồi.\n\nNguồn [1].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Summary(BaseModel):\n    title: str\n    archived: bool = False\n\n@app.get(\"/summary\", response_model=Summary, response_model_exclude_unset=True)\nasync def get_summary():\n    return {\"title\": \"Notes\"}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "response-model#use-the-response-model-exclude-unset-parameter",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L236"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "response-model#use-the-response-model-exclude-unset-parameter",
+          "response-model#disable-response-model",
+          "response-model#fastapi-data-filtering",
+          "body#results"
+        ],
+        "seconds": 25.07
+      },
+      "generation_run": "final_static_recheck",
+      "previous_generation": {
+        "answer": "Tạo một route GET tại /summary với response_model là một đối tượng Pydantic chứa title kiểu str và archived kiểu bool mặc định False, đồng thời bật response_model_exclude_unset để loại bỏ các trường không được thiết lập. Trả về một dict chỉ có key 'title' với giá trị 'Notes' và không bao gồm trường 'archived'.\n\nNguồn [2] [1] [4].\n\n~~~python\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass SummaryResponse(BaseModel):\n    title: str\n    archived: bool = False\n\n@app.get(\"/summary\", response_model=SummaryResponse, response_model_exclude_unset=True)\nasync def get_summary() -> dict:\n    return {\"title\": \"Notes\"}\n~~~",
+        "citations": [
+          {
+            "number": 2,
+            "section_id": "response-model#fastapi-data-filtering",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L160"
+          },
+          {
+            "number": 1,
+            "section_id": "response-model#disable-response-model",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L210"
+          },
+          {
+            "number": 4,
+            "section_id": "response-model#invalid-return-type-annotations",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L200"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "response-model#disable-response-model",
+          "response-model#fastapi-data-filtering",
+          "body#results",
+          "response-model#invalid-return-type-annotations"
+        ],
+        "seconds": 111.33
+      },
+      "recheck_history": [
+        {
+          "answer": "Sửa lỗi cú pháp bằng cách đảm bảo không gán giá trị cho thuộc tính trong một biểu thức không hợp lệ; thay vào đó, định nghĩa mô hình Pydantic đúng cách và trả về một dict chỉ chứa trường title với giá trị 'Notes', đồng thời bật response_model_exclude_unset để loại bỏ trường archived khỏi phản hồi.\n\nNguồn [1].\n\nChưa xác minh được ví dụ Python cho yêu cầu này.",
+          "citations": [
+            {
+              "number": 1,
+              "section_id": "response-model#use-the-response-model-exclude-unset-parameter",
+              "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/response-model.md#L236"
+            }
+          ],
+          "insufficient_evidence": false,
+          "context_section_ids": [
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#disable-response-model",
+            "response-model#fastapi-data-filtering",
+            "body#results"
+          ],
+          "seconds": 91.69
+        }
+      ]
+    },
+    {
+      "id": "c35",
+      "question": "Có thể truyền set tên trường cho response_model_include và response_model_exclude không? OpenAPI phản ánh schema nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap",
+            "response-model#data-with-values-for-fields-with-defaults",
+            "response-model#data-with-the-same-values-as-the-defaults"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#using-lists-instead-of-sets",
+            "dependencies#integrated-with-openapi_1",
+            "dependencies#integrated-with-openapi",
+            "body#automatic-docs"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#using-lists-instead-of-sets",
+            "response-model#recap",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "dependencies#integrated-with-openapi_1"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.2661
+    },
+    {
+      "id": "c36",
+      "question": "Khi hàm nhận đồng thời item_id từ path, q đơn giản từ query và Item kiểu Pydantic BaseModel, FastAPI nhận ra nguồn dữ liệu của từng tham số thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "body#results",
+            "path-params#data-conversion"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "body#results",
+            "path-params#data-conversion"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "body#import-pydantics-basemodel",
+            "query-params#required-query-parameters",
+            "body#request-body-path-query-parameters",
+            "body#declare-it-as-a-parameter"
+          ],
+          "first_hit": 4
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "dependencies#create-a-dependency-or-dependable",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.3559
+    },
+    {
+      "id": "c37",
+      "question": "Làm sao phân biệt path parameter có tên trùng placeholder và query parameter kiểu bool có giá trị mặc định?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#query-parameters",
+            "query-params#required-query-parameters",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#query-parameters",
+            "query-params#required-query-parameters",
+            "body#request-body-path-parameters"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "query-params#optional-parameters",
+            "query-params#query-parameter-type-conversion",
+            "query-params#required-query-parameters",
+            "body#declare-it-as-a-parameter"
+          ],
+          "first_hit": 3
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#optional-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "body#request-body-path-query-parameters",
+            "query-params#required-query-parameters",
+            "path-params#path-convertor"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.2797
+    },
+    {
+      "id": "c38",
+      "question": "Viết file Python cho POST /tasks/{task_id} nhận path task_id kiểu int, query q kiểu str mặc định None và request body Pydantic có title kiểu str bắt buộc. JSON trả về chỉ có khóa task_id, q và title.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#results",
+            "body#request-body-path-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "body#request-body-path-query-parameters",
+            "body#request-body-path-parameters",
+            "body#without-pydantic",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": 2
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#declare-it-as-a-parameter",
+            "query-params#optional-parameters",
+            "query-params#multiple-path-and-query-parameters"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-query-parameters",
+            "body#request-body-path-parameters",
+            "query-params#multiple-path-and-query-parameters",
+            "query-params#optional-parameters",
+            "dependencies#create-a-dependency-or-dependable"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.5477,
+      "generation": {
+        "answer": "Viết file Python cho POST /tasks/{task_id} nhận path task_id kiểu int, query q kiểu str mặc định None và request body Pydantic có title kiểu str bắt buộc. JSON trả về chỉ có khóa task_id, q và title.\n\nNguồn [1] [4] [3].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass TaskRequest(BaseModel):\n    title: str\n\n@app.post(\"/tasks/{task_id}\")\nasync def create_task(task_id: int, task: TaskRequest, q: str | None = None):\n    return {\"task_id\": task_id, \"q\": q, \"title\": task.title}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#request-body-path-query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L140"
+          },
+          {
+            "number": 4,
+            "section_id": "body#request-body-path-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L131"
+          },
+          {
+            "number": 3,
+            "section_id": "body#results",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L66"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#request-body-path-query-parameters",
+          "handling-errors#use-the-requestvalidationerror-body",
+          "body#results",
+          "body#request-body-path-parameters"
+        ],
+        "seconds": 68.78
+      },
+      "generation_run": "final_static_recheck",
+      "previous_generation": {
+        "answer": "Tạo một endpoint POST tại /tasks/{task_id} nhận tham số path task_id kiểu int, query q kiểu str mặc định None, và yêu cầu body là một đối tượng Pydantic có trường title kiểu str bắt buộc. Trả về JSON chỉ chứa các khóa task_id, q và title.\n\nNguồn [1] [2] [4].\n\n~~~python\nfrom fastapi import FastAPI, Path, Query\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass TaskRequest(BaseModel):\n    title: str\n\n@app.post(\"/tasks/{task_id}\")\nasync def create_task(task_id: int, q: str | None = None, task: TaskRequest = None):\n    return {\"task_id\": task_id, \"q\": q, \"title\": task.title}\n~~~",
+        "citations": [
+          {
+            "number": 1,
+            "section_id": "body#request-body-path-query-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L140"
+          },
+          {
+            "number": 2,
+            "section_id": "body#results",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L66"
+          },
+          {
+            "number": 4,
+            "section_id": "body#request-body-path-parameters",
+            "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L131"
+          }
+        ],
+        "insufficient_evidence": false,
+        "context_section_ids": [
+          "body#request-body-path-query-parameters",
+          "body#results",
+          "handling-errors#use-the-requestvalidationerror-body",
+          "body#request-body-path-parameters"
+        ],
+        "seconds": 86.23
+      },
+      "recheck_history": [
+        {
+          "answer": "Tạo một route POST tại /tasks/{task_id} với tham số path task_id kiểu int, query q kiểu str mặc định None, và request body là một mô hình Pydantic có trường title kiểu str bắt buộc. Trả về JSON chỉ chứa các khóa task_id, q và title.\n\nNguồn [1] [4] [2] [3].\n\n~~~python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass TaskRequest(BaseModel):\n    title: str\n\n@app.post(\"/tasks/{task_id}\")\nasync def create_task(task_id: int, q: str | None = None, task: TaskRequest = None):\n    return {\"task_id\": task_id, \"q\": q, \"title\": task.title}\n~~~",
+          "citations": [
+            {
+              "number": 1,
+              "section_id": "body#request-body-path-query-parameters",
+              "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L140"
+            },
+            {
+              "number": 4,
+              "section_id": "body#request-body-path-parameters",
+              "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L131"
+            },
+            {
+              "number": 2,
+              "section_id": "handling-errors#use-the-requestvalidationerror-body",
+              "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/handling-errors.md#L180"
+            },
+            {
+              "number": 3,
+              "section_id": "body#results",
+              "url": "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/tutorial/body.md#L66"
+            }
+          ],
+          "insufficient_evidence": false,
+          "context_section_ids": [
+            "body#request-body-path-query-parameters",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#results",
+            "body#request-body-path-parameters"
+          ],
+          "seconds": 73.49
+        }
+      ]
+    },
+    {
+      "id": "c39",
+      "question": "Có nên dùng cùng một model chứa trường password cho request body và response, hay dùng một response model riêng để lọc trường?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "response-model#recap",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#return-the-same-input-data",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "response-model#recap",
+            "response-model#response-model-include-and-response-model-exclude",
+            "response-model#return-the-same-input-data",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "body#request-body",
+            "response-model#return-the-same-input-data",
+            "body#declare-it-as-a-parameter",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": 1
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "response-model#return-the-same-input-data",
+            "response-model#response-model-parameter",
+            "response-model#use-the-response-model-exclude-unset-parameter",
+            "response-model#recap"
+          ],
+          "first_hit": 1
+        }
+      },
+      "retrieval_seconds": 0.4086
+    },
+    {
+      "id": "c40",
+      "question": "Khi dữ liệu Pydantic từ request body không hợp lệ, dùng RequestValidationError handler thế nào để xem body lỗi?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#request-body-path-parameters",
+            "body#editor-support"
+          ],
+          "first_hit": 1
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#request-body-path-parameters",
+            "body#editor-support"
+          ],
+          "first_hit": 1
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body",
+            "body#request-body-path-parameters",
+            "body#without-pydantic",
+            "body#request-body-path-query-parameters",
+            "body#import-pydantics-basemodel"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "handling-errors#override-request-validation-exceptions",
+            "handling-errors#use-the-requestvalidationerror-body",
+            "body#without-pydantic",
+            "body#import-pydantics-basemodel"
+          ],
+          "first_hit": 2
+        }
+      },
+      "retrieval_seconds": 0.3557
+    },
+    {
+      "id": "s01",
+      "question": "Cấu hình CORSMiddleware thế nào để cho phép một origin khác truy cập?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "response-model#response-model-include-and-response-model-exclude",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#recap",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "response-model#response-model-include-and-response-model-exclude",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#recap",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "response-model#response-model-include-and-response-model-exclude",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#recap",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2308,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "body#request-body-path-parameters",
+          "response-model#response-model-include-and-response-model-exclude",
+          "handling-errors#override-the-default-exception-handlers",
+          "response-model#recap"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s02",
+      "question": "Dùng OAuth2PasswordBearer thế nào để đọc bearer token từ request?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#results",
+            "path-params#data-conversion",
+            "response-model#add-an-output-model"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "body#results",
+            "path-params#data-conversion",
+            "response-model#add-an-output-model"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body",
+            "body#import-pydantics-basemodel",
+            "handling-errors#override-request-validation-exceptions",
+            "body#use-the-model"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "body#request-body-path-query-parameters",
+            "path-params#data-conversion",
+            "body#request-body",
+            "body#results"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2172,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "body#request-body-path-parameters",
+          "body#request-body-path-query-parameters",
+          "body#results",
+          "path-params#data-conversion"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s03",
+      "question": "Viết file Python dùng StaticFiles để phục vụ thư mục assets dưới /static.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#path-parameters-containing-paths",
+            "body#request-body-path-parameters",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#results",
+            "path-params#path-parameters-with-types"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#request-body-path-parameters",
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#results",
+            "body#request-body-path-query-parameters",
+            "path-params#documentation"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#path-parameters-containing-paths",
+            "handling-errors#override-the-httpexception-error-handler",
+            "path-params#path-parameters-with-types",
+            "path-params#recap",
+            "path-params#working-with-python-enumerations"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#request-body-path-parameters",
+            "path-params#path-parameters-containing-paths",
+            "body#results",
+            "path-params#path-parameters-with-types"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2303,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "path-params#path-parameters-containing-paths",
+          "body#request-body-path-parameters",
+          "handling-errors#override-the-httpexception-error-handler",
+          "body#results"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s04",
+      "question": "Viết file Python dùng WebSocket để tạo một phòng chat.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "path-params#path-parameters-containing-paths",
+            "body#results",
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-httpexception-error-handler",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "handling-errors#import-httpexception",
+            "handling-errors#the-resulting-response",
+            "response-model#using-lists-instead-of-sets",
+            "handling-errors#override-the-httpexception-error-handler"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "path-params#path-parameters-containing-paths",
+            "handling-errors#override-the-httpexception-error-handler",
+            "path-params#path-parameters-with-types",
+            "path-params#recap",
+            "path-params#working-with-python-enumerations"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#override-the-httpexception-error-handler",
+            "body#results",
+            "path-params#path-parameters-containing-paths",
+            "handling-errors#import-httpexception",
+            "handling-errors#the-resulting-response"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.191,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "path-params#path-parameters-containing-paths",
+          "body#results",
+          "handling-errors#import-httpexception",
+          "handling-errors#override-the-httpexception-error-handler"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s05",
+      "question": "Viết file Python dùng BackgroundTasks để gửi email sau khi trả phản hồi.",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "body#results",
+            "response-model#return-the-same-input-data",
+            "body#without-pydantic",
+            "path-params#path-parameters-containing-paths"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "body#results",
+            "response-model#return-the-same-input-data",
+            "body#without-pydantic",
+            "handling-errors#import-httpexception",
+            "dependencies#to-async-or-not-to-async"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [
+            "response-model#add-an-output-model",
+            "response-model#return-the-same-input-data",
+            "path-params#path-parameters-containing-paths",
+            "handling-errors#override-the-httpexception-error-handler",
+            "response-model#return-type-and-data-filtering"
+          ],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#return-the-same-input-data",
+            "body#results",
+            "response-model#add-an-output-model",
+            "body#without-pydantic",
+            "path-params#path-parameters-containing-paths"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.213,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "response-model#add-an-output-model",
+          "body#results",
+          "response-model#return-the-same-input-data",
+          "body#without-pydantic"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s06",
+      "question": "Dùng StreamingResponse thế nào để trả từng dòng CSV trong lúc tính kết quả?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#using-lists-instead-of-sets",
+            "response-model#fastapi-data-filtering",
+            "response-model#recap",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#using-lists-instead-of-sets",
+            "response-model#fastapi-data-filtering",
+            "response-model#recap",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#using-lists-instead-of-sets",
+            "response-model#fastapi-data-filtering",
+            "response-model#recap",
+            "response-model#disable-response-model",
+            "response-model#response-model-parameter"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2229,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "response-model#using-lists-instead-of-sets",
+          "response-model#fastapi-data-filtering",
+          "response-model#recap",
+          "response-model#disable-response-model"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s07",
+      "question": "Cấu hình TrustedHostMiddleware thế nào để giới hạn các host được chấp nhận?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#fastapi-data-filtering",
+            "response-model#using-lists-instead-of-sets",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#fastapi-data-filtering",
+            "response-model#using-lists-instead-of-sets",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "handling-errors#import-httpexception",
+            "handling-errors#override-the-default-exception-handlers",
+            "response-model#fastapi-data-filtering",
+            "response-model#using-lists-instead-of-sets",
+            "handling-errors#reuse-fastapis-exception-handlers"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2371,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "handling-errors#import-httpexception",
+          "handling-errors#override-the-default-exception-handlers",
+          "response-model#fastapi-data-filtering",
+          "response-model#using-lists-instead-of-sets"
+        ],
+        "seconds": 0.0
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s08",
+      "question": "Cách định dạng ô tiền tệ trong bảng tính Excel như thế nào?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "response-model#response-model-encoding-parameters",
+            "response-model#other-return-type-annotations",
+            "body#without-pydantic",
+            "response-model#data-with-values-for-fields-with-defaults"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "response-model#response-model-encoding-parameters",
+            "response-model#other-return-type-annotations",
+            "body#without-pydantic",
+            "response-model#data-with-values-for-fields-with-defaults"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "response-model#response-model-encoding-parameters",
+            "response-model#other-return-type-annotations",
+            "body#without-pydantic",
+            "response-model#data-with-values-for-fields-with-defaults"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2185,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "response-model#fastapi-data-filtering",
+          "response-model#response-model-encoding-parameters",
+          "response-model#other-return-type-annotations",
+          "body#without-pydantic"
+        ],
+        "seconds": 56.76
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s09",
+      "question": "Làm sao cắt ghép hai đoạn âm thanh WAV bằng Audacity?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#standards-based-benefits-alternative-documentation",
+            "body#request-body-path-parameters",
+            "body#without-pydantic",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#standards-based-benefits-alternative-documentation",
+            "body#request-body-path-parameters",
+            "body#without-pydantic",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "query-params#multiple-path-and-query-parameters",
+            "path-params#standards-based-benefits-alternative-documentation",
+            "body#request-body-path-parameters",
+            "body#without-pydantic",
+            "response-model#fastapi-data-filtering"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2254,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "query-params#multiple-path-and-query-parameters",
+          "path-params#standards-based-benefits-alternative-documentation",
+          "body#request-body-path-parameters",
+          "body#without-pydantic"
+        ],
+        "seconds": 63.66
+      },
+      "generation_run": "initial"
+    },
+    {
+      "id": "s10",
+      "question": "Làm sao sắp xếp tab theo tên trong bảng tính Google Sheets?",
+      "retrieval": {
+        "auto": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "dependencies#import-depends",
+            "body#automatic-docs",
+            "body#results",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        },
+        "vector": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "dependencies#import-depends",
+            "body#automatic-docs",
+            "body#results",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        },
+        "bm25": {
+          "section_ids": [],
+          "first_hit": null
+        },
+        "hybrid": {
+          "section_ids": [
+            "response-model#fastapi-data-filtering",
+            "dependencies#import-depends",
+            "body#automatic-docs",
+            "body#results",
+            "body#without-pydantic"
+          ],
+          "first_hit": null
+        }
+      },
+      "retrieval_seconds": 0.2194,
+      "generation": {
+        "answer": "Tài liệu hiện có chưa đủ để trả lời câu hỏi này.",
+        "citations": [],
+        "insufficient_evidence": true,
+        "context_section_ids": [
+          "response-model#fastapi-data-filtering",
+          "dependencies#import-depends",
+          "body#automatic-docs",
+          "body#results"
+        ],
+        "seconds": 31.61
+      },
+      "generation_run": "initial"
+    }
+  ],
+  "comparison_by_group": {
+    "mixed": {
+      "auto": {
+        "hits": 5,
+        "total": 5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "code_context_hits": 1,
+        "code_total": 1
+      },
+      "vector": {
+        "hits": 5,
+        "total": 5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.9,
+        "code_context_hits": 1,
+        "code_total": 1
+      },
+      "bm25": {
+        "hits": 4,
+        "total": 5,
+        "hit_at_5": 0.8,
+        "mrr_at_5": 0.5167,
+        "code_context_hits": 1,
+        "code_total": 1
+      },
+      "hybrid": {
+        "hits": 5,
+        "total": 5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.8,
+        "code_context_hits": 1,
+        "code_total": 1
+      }
+    },
+    "new": {
+      "auto": {
+        "hits": 19,
+        "total": 20,
+        "hit_at_5": 0.95,
+        "mrr_at_5": 0.7267,
+        "code_context_hits": 6,
+        "code_total": 6
+      },
+      "vector": {
+        "hits": 16,
+        "total": 20,
+        "hit_at_5": 0.8,
+        "mrr_at_5": 0.5808,
+        "code_context_hits": 3,
+        "code_total": 6
+      },
+      "bm25": {
+        "hits": 18,
+        "total": 20,
+        "hit_at_5": 0.9,
+        "mrr_at_5": 0.7058,
+        "code_context_hits": 6,
+        "code_total": 6
+      },
+      "hybrid": {
+        "hits": 17,
+        "total": 20,
+        "hit_at_5": 0.85,
+        "mrr_at_5": 0.6367,
+        "code_context_hits": 3,
+        "code_total": 6
+      }
+    },
+    "old": {
+      "auto": {
+        "hits": 15,
+        "total": 15,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.8333,
+        "code_context_hits": 3,
+        "code_total": 3
+      },
+      "vector": {
+        "hits": 12,
+        "total": 15,
+        "hit_at_5": 0.8,
+        "mrr_at_5": 0.7,
+        "code_context_hits": 0,
+        "code_total": 3
+      },
+      "bm25": {
+        "hits": 14,
+        "total": 15,
+        "hit_at_5": 0.9333,
+        "mrr_at_5": 0.7667,
+        "code_context_hits": 3,
+        "code_total": 3
+      },
+      "hybrid": {
+        "hits": 12,
+        "total": 15,
+        "hit_at_5": 0.8,
+        "mrr_at_5": 0.7,
+        "code_context_hits": 0,
+        "code_total": 3
+      }
+    },
+    "scope": {
+      "auto": {
+        "hits": 0,
+        "total": 0,
+        "hit_at_5": null,
+        "mrr_at_5": null,
+        "code_context_hits": 0,
+        "code_total": 0
+      },
+      "vector": {
+        "hits": 0,
+        "total": 0,
+        "hit_at_5": null,
+        "mrr_at_5": null,
+        "code_context_hits": 0,
+        "code_total": 0
+      },
+      "bm25": {
+        "hits": 0,
+        "total": 0,
+        "hit_at_5": null,
+        "mrr_at_5": null,
+        "code_context_hits": 0,
+        "code_total": 0
+      },
+      "hybrid": {
+        "hits": 0,
+        "total": 0,
+        "hit_at_5": null,
+        "mrr_at_5": null,
+        "code_context_hits": 0,
+        "code_total": 0
+      }
+    }
+  },
+  "answer_strategy": "auto",
+  "answer_top_k": 4
+}

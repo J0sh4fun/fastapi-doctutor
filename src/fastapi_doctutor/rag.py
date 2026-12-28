@@ -17,9 +17,9 @@ from markdown_it import MarkdownIt
 from ollama import Client, ResponseError
 from pydantic import BaseModel, StrictInt, TypeAdapter, ValidationError
 
-from .code_validation import example_problem, repair_route_decorators
-from .corpus import FASTAPI_VERSION, get_archive, load_sections
-from .question import asks_for_code, example_requirements
+from .code_validation import example_problem, repair_route_decorators, restore_encoded_newlines
+from .corpus import FASTAPI_VERSION, TOPICS, get_archive, load_sections
+from .question import asks_for_code, example_requirements, requested_alias
 
 EMBEDDING_MODEL = "qwen3-embedding:0.6b"
 CHAT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -28,7 +28,7 @@ INSUFFICIENT_EVIDENCE = "Tài liệu hiện có chưa đủ để trả lời c�
 UNVERIFIED_EXAMPLE = "Chưa xác minh được ví dụ Python cho yêu cầu này."
 INDEX_FORMAT = "section-prose-v1"
 PYTHON_EXAMPLE = re.compile(
-    r"(?ms)^[ \t]*(?P<fence>~{3,})python[ \t]*\n.*?^[ \t]*(?P=fence)[ \t]*(?:\n|$)"
+    r"(?ms)^[ \t]*(?P<fence>~{3,})python[ \t]*\n(?P<code>.*?)^[ \t]*(?P=fence)[ \t]*(?:\n|$)"
 )
 QUERY_INSTRUCTION = (
     "Given a Vietnamese FastAPI question, retrieve English documentation "
@@ -36,8 +36,13 @@ QUERY_INSTRUCTION = (
 )
 CITATION = re.compile(r"\[([0-9]+)\]")
 NAMED_API = re.compile(
-    r"\b(?:dùng|sử dụng|khai báo|cấu hình|import|use)\s+"
-    r"(?:API\s+|lớp\s+|hàm\s+)?[\x60]?([A-Za-z][A-Za-z0-9_]*)",
+    r"\b(?:dùng|sử dụng|khai báo|cấu hình|import|use|bằng)\s+"
+    r"(?:(?:một|API|lớp|hàm|middleware|endpoint)\s+)*[\x60]?([A-Za-z][A-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+LOCAL_TYPE = re.compile(
+    r"\b(?:viết|tạo|đặt tên|khai báo|định nghĩa)\s+(?:một\s+)?"
+    r"(?:(?:hai\s+)?(?:model|lớp|class|alias)(?:\s+tên)?\s+)[\x60]?([A-Za-z][A-Za-z0-9_]*)",
     re.IGNORECASE,
 )
 PROMPT = ChatPromptTemplate.from_messages(
@@ -45,7 +50,8 @@ PROMPT = ChatPromptTemplate.from_messages(
         (
             "system",
             "Bạn là trợ lý học FastAPI. Chỉ dùng các tài liệu đã cho để giải thích "
-            "cách dùng API. Nếu thiếu căn cứ trực tiếp, trả answer=null, code=null, "
+            "cách dùng API. Nguồn phải mô tả trực tiếp API hoặc hành vi chính được hỏi. "
+            "Nếu chỉ có ví dụ FastAPI chung hoặc thiếu căn cứ, trả answer=null, code=null, "
             "citations=[]. Khi đủ căn cứ, answer là lời giải bằng tiếng Việt trong "
             "một hoặc hai câu, "
             "citations là danh sách số của những đoạn thực sự hỗ trợ lời giải. "
@@ -144,6 +150,7 @@ def _build_store(
         "embedding_model": EMBEDDING_MODEL,
         "embedding_digest": digest,
         "index_format": INDEX_FORMAT,
+        "topics": sorted({section.metadata["topic"] for section in documents.values()}),
         "section_count": len(documents),
     }
     with NamedTemporaryFile(
@@ -175,6 +182,8 @@ def open_index(data_dir: Path, base_url: str) -> Chroma:
     if not manifest_path.is_file():
         raise ValueError("Chưa có chỉ mục. Chạy lệnh index trước.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("topics") != sorted(TOPICS):
+        raise ValueError("Chỉ mục chưa có đủ chủ đề của v0.2. Chạy lại lệnh `index`.")
     if (
         manifest["fastapi_version"] != FASTAPI_VERSION
         or manifest["embedding_model"] != EMBEDDING_MODEL
@@ -249,10 +258,12 @@ def _missing_named_api(question: str, sections: list[Document]) -> bool:
     evidence_tokens = set(
         re.findall(r"[A-Za-z][A-Za-z0-9_]*", "\n".join(section.page_content for section in sections))
     )
+    local_names = {*LOCAL_TYPE.findall(question), "FastAPI", "Pydantic", requested_alias(question)}
     return any(
         name[0].isupper()
         and any(char.isupper() for char in name[1:])
         and any(char.islower() for char in name)
+        and name not in local_names
         and name not in evidence_tokens
         for name in NAMED_API.findall(question)
     )
@@ -262,15 +273,15 @@ def answer_question(question: str, sections: list[Document], base_url: str) -> s
     if not sections:
         return INSUFFICIENT_EVIDENCE
     wants_code = asks_for_code(question)
-    if not wants_code and _missing_named_api(question, sections):
+    if _missing_named_api(question, sections):
         return INSUFFICIENT_EVIDENCE
     context = _reference_context(sections, wants_code)
     model = ChatOllama(
         model=CHAT_MODEL,
         base_url=base_url,
         temperature=0,
-        num_ctx=4096,
-        num_predict=450,
+        num_ctx=6144,
+        num_predict=550,
         format=CODE_ANSWER_SCHEMA if wants_code else ModelAnswer.model_json_schema(),
         client_kwargs={"timeout": 120},
     )
@@ -304,7 +315,7 @@ def answer_question(question: str, sections: list[Document], base_url: str) -> s
                         if grounded else INSUFFICIENT_EVIDENCE
                     )
                 grounded = text
-                code = repair_route_decorators(_python_text(result.code))
+                code = repair_route_decorators(restore_encoded_newlines(_python_text(result.code)))
                 if not code and not wants_code:
                     return text
                 problem = example_problem(code, question) if code else "Cần bổ sung mã Python."

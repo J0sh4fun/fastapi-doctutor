@@ -1,0 +1,67 @@
+{
+  "c01": {
+    "code_sha256": "2ecb3ad1a21d2d52e1ff5fa85c11afd029410156023c8dd359a0519bda78f831",
+    "supporting_sections": [
+      "query-params#defaults"
+    ],
+    "notes": "Khai báo query limit kiểu int với mặc định 10. Cả hai nguồn mô tả query parameter và giá trị mặc định."
+  },
+  "c05": {
+    "code_sha256": "99d2450a73696943f7476f363c36091a346e34585cea9b32bf7ad248f808fc84",
+    "supporting_sections": [
+      "dependencies#share-annotated-dependencies"
+    ],
+    "notes": "Cả hai GET dùng LimitDep. Giá trị mặc định 7 và giá trị truyền từ query được giữ. Ví dụ còn hai tham số tùy chọn q và skip lấy theo tài liệu."
+  },
+  "c09": {
+    "code_sha256": "454c8a4b0006a196af22e67c13e9ac52d0da72da4ec3d3033a0b9402e29244a4",
+    "supporting_sections": [
+      "handling-errors#add-custom-headers"
+    ],
+    "notes": "Mục add-custom-headers hỗ trợ HTTPException có status, detail và header Retry-After."
+  },
+  "c16": {
+    "code_sha256": "4c7e2f9eb6c46065bfb80e447f93eefafb44ff9627759067221dd57c6f9aa5e5",
+    "supporting_sections": [
+      "path-params#data-validation"
+    ],
+    "notes": "Khai báo book_id kiểu int. Mục data-validation hỗ trợ lỗi khi giá trị đường dẫn không hợp lệ."
+  },
+  "c20": {
+    "code_sha256": "cecbee66bd4997b2d6452a2447d2f371bb7dff69eb3f5254a88485d4c5eb0d49",
+    "supporting_sections": [
+      "path-params#order-matters"
+    ],
+    "notes": "Đặt route cố định trước route động theo mục order-matters."
+  },
+  "c24": {
+    "code_sha256": "7040142e39ff04edd9cd7c94ba3c5607314fdc0fb0ced8b41f7e1dbab092be36",
+    "supporting_sections": [
+      "body#declare-it-as-a-parameter",
+      "body#results"
+    ],
+    "notes": "Khai báo tham số Pydantic bắt buộc cho POST. Giữ title bắt buộc và pinned mặc định False."
+  },
+  "c28": {
+    "code_sha256": "008fe2c4527a549396bd0865fca06880b5bb0b39f2836be795667b324c0ddd4f",
+    "supporting_sections": [
+      "body#create-your-data-model"
+    ],
+    "notes": "Model request body có price kiểu float bắt buộc. Route tính total trực tiếp từ model."
+  },
+  "c34": {
+    "code_sha256": "cdfeb5beef92b3f721a02b50247b5eae092055dd8430a3ce981d737262268b6b",
+    "supporting_sections": [
+      "response-model#use-the-response-model-exclude-unset-parameter"
+    ],
+    "notes": "Dùng response_model_exclude_unset trong decorator và trả dict thiếu archived đúng theo mục được dẫn."
+  },
+  "c38": {
+    "code_sha256": "35f144cca92a71d6b5a21f4bc51a773cd586d38e3bce7e3537d4f103f0dd13d3",
+    "supporting_sections": [
+      "body#request-body-path-parameters",
+      "body#request-body-path-query-parameters"
+    ],
+    "notes": "Kết hợp path int, query q có mặc định None và Pydantic body với title bắt buộc. Ví dụ dẫn đúng mục kết hợp ba nguồn đầu vào."
+  }
+}

@@ -1,5 +1,6 @@
 """Run only generated code that was reviewed and pinned in the acceptance report."""
 
+import ast
 import json
 import os
 from hashlib import sha256
@@ -37,23 +38,43 @@ def test_reviewed_python_example(case, evidence):
     assert fastapi_version == FASTAPI_VERSION
     results, review = evidence
     result = results[case["id"]]["generation"]
-    reviewed = review[case["id"]]
     examples = [
         token.content
         for token in MarkdownIt("commonmark").parse(result["answer"])
         if token.type == "fence" and token.info.strip() == "python"
     ]
-    assert examples
+    assert examples, f"{case['id']} produced no verified Python example"
+    reviewed = review[case["id"]]
     code = examples[0]
     assert sha256(code.encode("utf-8")).hexdigest() == reviewed["code_sha256"], (
         "Generated code must be reviewed again before running it."
     )
     namespace = {"__name__": "reviewed_example"}
     exec(compile(code, f"<{case['id']}>", "exec"), namespace)
+    if alias := case.get("requirements", {}).get("alias"):
+        assert alias in namespace
+        alias_routes = {
+            (decorator.func.attr, decorator.args[0].value)
+            for function in ast.parse(code).body
+            if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+            if any(
+                isinstance(arg.annotation, ast.Name) and arg.annotation.id == alias
+                for arg in (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
+            )
+            for decorator in function.decorator_list
+            if isinstance(decorator, ast.Call) and isinstance(decorator.func, ast.Attribute)
+            and decorator.args and isinstance(decorator.args[0], ast.Constant)
+        }
+        for check in case["checks"]:
+            assert (check.get("method", "GET").lower(), check["path"].split("?", 1)[0]) in alias_routes
     with TestClient(namespace["app"], follow_redirects=False) as client:
         for check in case["checks"]:
-            response = client.get(check["path"], params=check.get("params"))
+            response = client.request(
+                check.get("method", "GET"), check["path"],
+                params=check.get("params"), json=check.get("request_json"),
+            )
             assert response.status_code == check["status"]
-            assert response.json() == check["json"]
+            if "json" in check:
+                assert response.json() == check["json"]
             for header, value in check.get("headers", {}).items():
                 assert response.headers[header] == value

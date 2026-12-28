@@ -2,7 +2,7 @@
 
 FastAPI DocTutor is a local retrieval-augmented generation (RAG) assistant for learning FastAPI in Vietnamese. Ask a question in Streamlit or in the terminal to get a Vietnamese explanation, a Python example when appropriate, and citations you can open in the official documentation.
 
-The corpus covers **query parameters**, **dependencies**, and **error handling** from the English FastAPI tutorial at release **`0.128.0`**. Embeddings and answer generation run in Ollama on your machine. After setup, you can ask questions and read cached source passages offline. Opening the original GitHub source links requires an internet connection.
+Version **0.2** covers **path parameters**, **query parameters**, **request bodies**, **response models**, **dependencies**, and **error handling** from the English FastAPI tutorial at release **`0.128.0`**. Embeddings and answer generation run in Ollama on your machine. After setup, you can ask questions and read cached source passages offline. Opening the original GitHub source links requires an internet connection.
 
 ## Quickstart
 
@@ -44,9 +44,11 @@ ollama pull qwen3:4b-instruct-2507-q4_K_M
 .\.venv\Scripts\python -m streamlit run app.py
 ```
 
-The `index` command downloads the pinned FastAPI archive, expands the tutorial's Python snippets, and indexes 33 documentation sections. It stores the archive in `data/fastapi/`, the persistent Chroma collection in `data/chroma/`, and the index manifest in `data/index.json`. You can rerun the command to reuse the cached archive and add any missing passages.
+The `index` command downloads the pinned FastAPI archive, expands the tutorial's Python snippets, and indexes 86 documentation sections. It stores the archive in `data/fastapi/`, the persistent Chroma collection in `data/chroma/`, and the index manifest in `data/index.json`. If you already ran the previous release, rerun `index` to switch to the six-topic collection. The command reuses the cached archive and preserves the earlier collection.
 
 Open [FastAPI DocTutor](http://127.0.0.1:8501). Choose a sample or enter a Vietnamese question. Each numbered citation links to the pinned tutorial source and includes an expandable copy of the retrieved passage. The Streamlit server binds to `127.0.0.1` by default.
+
+Use **Chủ đề** to restrict retrieval to one topic. Choose **Tất cả** for questions that span topics, such as combining a path parameter with a JSON request body. Use the copy control on a Python block to copy the example without its explanation or citations.
 
 ## Example questions
 
@@ -55,6 +57,7 @@ Open [FastAPI DocTutor](http://127.0.0.1:8501). Choose a sample or enter a Vietn
 | Understand an optional query parameter | `Tôi muốn tham số tìm kiếm q có thể bỏ trống và mặc định là None. Viết kiểu dữ liệu thế nào?` |
 | Request a runnable example | `Viết một file Python FastAPI có GET /items, với tham số query limit mặc định là 10.` |
 | Learn how to return an HTTP error | `Không tìm thấy item theo ID thì dùng HTTPException thế nào để trả lỗi 404?` |
+| Combine a path parameter and a request body | `Dùng item_id trên đường dẫn và nhận Pydantic model từ JSON trong cùng route POST thế nào?` |
 | Try a question outside the indexed topics | `Dùng StaticFiles thế nào để phục vụ tệp tĩnh trong FastAPI?` |
 
 ## Command-line usage
@@ -85,10 +88,10 @@ flowchart LR
     Validate --> Reply[Vietnamese answer with linked sources]
 ```
 
-1. **Ingest by section.** The parser preserves headings, Python snippets, the FastAPI release, and a stable section ID and URL for each passage. The vector index embeds the prose with code blocks removed and retains the complete original passage for retrieval.
-2. **Choose a retrieval strategy.** `vector` ranks by semantic similarity in Chroma. `bm25` matches terms and includes Python identifiers when the question explicitly asks for code. `hybrid` combines the two rankings using reciprocal rank fusion. The default `auto` uses vector search for conceptual questions and prioritizes up to three BM25 matches before filling the remaining slots with hybrid results for code requests.
-3. **Generate a grounded reply.** LangChain sends the current question and the retrieved passages to Ollama. The model returns separate fields for the explanation, Python code, and citation indices. For explanatory questions phrased as requests to use or configure a named API such as `StaticFiles`, DocTutor checks for the exact identifier in the retrieved passages. If it is absent, DocTutor reports insufficient documentation.
-4. **Check examples before display.** DocTutor checks Python syntax, undefined names with Pyflakes, and certain explicit requirements such as literal routes and IDs. It can request one repair from the model. The demo displays code that passes these static checks. Runtime behavior and citation relevance are checked separately during evaluation.
+1. **Ingest by section.** The parser preserves headings, Python snippets, the topic, the FastAPI release, and a stable section ID and URL for each passage. The vector index embeds the prose with code blocks removed and retains the complete original passage for retrieval.
+2. **Choose a retrieval strategy.** `vector` ranks by semantic similarity in Chroma. `bm25` matches terms and includes Python identifiers for code requests. `hybrid` combines the two rankings using reciprocal rank fusion. The default `auto` uses vector search for explanations. For code requests it preserves candidates from both rankings and prioritizes section titles that match explicit decorator options. Search can add English tutorial terms to Vietnamese queries, and both methods apply a selected topic before ranking.
+3. **Generate a grounded reply.** LangChain sends the current question and retrieved passages to Ollama. The model returns separate fields for the explanation, Python code, and citation indices. For explicit requests to use or configure named APIs such as `StaticFiles`, DocTutor checks that the retrieved passages contain the identifier before answering.
+4. **Check examples before display.** DocTutor checks Python syntax, undefined names with Pyflakes, and certain explicit requirements such as literal routes, IDs, and alias names. It can request one repair from the model. Evaluation covers citation relevance and checks runtime behavior such as parsing JSON input, returning status `422`, and filtering fields through a response model.
 
 ## Configuration and troubleshooting
 
@@ -123,33 +126,38 @@ Dot-source [config.example.ps1](config.example.ps1) from the repository root wit
 .\.venv\Scripts\python -m pytest
 ```
 
-The default pytest suite uses local fixtures and can run with Ollama stopped. It covers corpus parsing, index persistence, ranking, answer and citation handling, code validation, and the Streamlit interface.
+The default pytest suite uses local fixtures and can run with Ollama stopped. It covers corpus parsing, index persistence, ranking, answer and citation handling, code validation, and the Streamlit interface. The GitHub Actions workflow runs this suite on Windows. Run live Ollama benchmarks separately.
 
 ### Compare retrieval and regenerate answers
 
 Start Ollama and build the index first. The benchmark reports **Hit@5**, the number or share of questions with an expected source among the first five results, and **MRR@5**, which rewards finding that source earlier. It saves rankings, model digests, package versions, and the dataset checksum in JSON.
 
 ```powershell
-.\.venv\Scripts\python -X utf8 evaluation/benchmark.py --dataset evaluation/dev.jsonl --output data/dev-results.json
-.\.venv\Scripts\python -X utf8 evaluation/benchmark.py --dataset evaluation/acceptance_v2.jsonl --output data/acceptance-v2-rerun.json --answers
-.\.venv\Scripts\python -X utf8 evaluation/benchmark.py --dataset evaluation/scope_v3.jsonl --output data/scope-v3-rerun.json --answers
+.\.venv\Scripts\python -X utf8 evaluation/benchmark.py --dataset evaluation/dev_v02.jsonl --output data/v02-dev-rerun.json
+.\.venv\Scripts\python -X utf8 evaluation/benchmark.py --dataset evaluation/acceptance_v02.jsonl --output data/v02-holdout-rerun.json --answers
 ```
 
 `--answers` adds generation for questions marked as code checks or out of scope. Use `--answers --code-only` to limit generation to code questions. `--strategy` changes which retriever supplies context for generation while the benchmark still compares all four strategies. Keep development questions separate from the held-out datasets.
 
 ### Recheck reviewed Python examples
 
-Run the saved V2 examples through FastAPI's `TestClient` to check status codes, JSON bodies, and any expected headers.
+Run saved, reviewed examples through FastAPI's `TestClient` to check status codes, JSON bodies, and any expected headers. The v0.2 suite also reads the HTTP method and sends a JSON request body when a case supplies one.
 
 ```powershell
-$env:DOCTUTOR_EVAL_RESULTS = (Resolve-Path 'evaluation/v2_results.json').Path
+$env:DOCTUTOR_EVAL_RESULTS = (Resolve-Path 'evaluation/v02_results.json').Path
 .\.venv\Scripts\python -m pytest -q evaluation/test_examples.py
 Remove-Item Env:DOCTUTOR_EVAL_RESULTS
 ```
 
 The evaluation suite executes code whose SHA-256 matches its companion `*.reviewed_examples.json` file. Review newly generated code before preparing its companion review file. The default historical file, `evaluation/results.json`, preserves the original Week 3 examples, including three behavior failures. To run the updated regression examples, select `evaluation/regression_results.json` instead.
 
+The saved v0.2 run has nine reviewed examples that pass and one recorded failure, `c31`, where the assistant withheld its Python example after the required decorator option was missing.
+
 ### Recorded results
+
+Version 0.2 reached **39/40 Hit@5** with `auto`, **9/10** code examples with supporting citations and passing behavior checks, and **10/10** insufficient-evidence responses on the six-topic held-out set. The report also compares retrieval on the original v0.1 questions. [v0.2 acceptance report](evaluation/REPORT_V02.md)
+
+### v0.1 baseline
 
 | V2 retriever | Hit@5 | MRR@5 | Expected source in code context |
 | --- | ---: | ---: | ---: |

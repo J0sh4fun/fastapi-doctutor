@@ -85,5 +85,23 @@ def test_chat_displays_checked_code_with_a_structured_citation(monkeypatch):
     app.chat_input[0].set_value("Viết file Python cho GET /demo với q tùy chọn.").run()
 
     assert not app.exception
-    assert any(example in item.value for item in app.markdown)
+    assert app.code[0].value == example
     assert any(SOURCE_URL in item.value for item in app.markdown)
+
+
+def test_chat_uses_the_selected_topic_and_can_return_to_all(monkeypatch):
+    store = Mock()
+    store.similarity_search.return_value = []
+    monkeypatch.setattr(rag, "open_index", lambda *_: store)
+    app = AppTest.from_file(APP_PATH).run()
+    assert app.selectbox[0].value == "all"
+
+    app.selectbox[0].set_value("body").run()
+    app.chat_input[0].set_value("Request body dùng thế nào?").run()
+    assert not app.exception
+    assert store.similarity_search.call_args.kwargs["filter"] == {"topic": "body"}
+
+    app.selectbox[0].set_value("all").run()
+    app.chat_input[0].set_value("Kết hợp path parameter và request body thế nào?").run()
+    assert not app.exception
+    assert "filter" not in store.similarity_search.call_args.kwargs

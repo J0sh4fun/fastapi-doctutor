@@ -29,13 +29,17 @@ def test_answer_without_resolvable_citations_reports_insufficient_evidence(
     )
 
 
-def test_declines_named_api_absent_from_the_passages_before_calling_ollama(monkeypatch):
+@pytest.mark.parametrize("question", [
+    "Dùng StaticFiles thế nào?",
+    "Viết file Python dùng StaticFiles để phục vụ ảnh.",
+])
+def test_declines_named_api_absent_from_the_passages_before_calling_ollama(monkeypatch, question):
     def unexpected_call(**_):
         pytest.fail("Ollama should not be called when the requested API has no evidence")
 
     monkeypatch.setattr(rag, "ChatOllama", unexpected_call)
     sections = [Document(page_content="FastAPI and StaticFilesExample are separate classes.")]
-    answer = rag.answer_question("Dùng StaticFiles thế nào?", sections, "http://localhost")
+    answer = rag.answer_question(question, sections, "http://localhost")
 
     assert answer == rag.INSUFFICIENT_EVIDENCE
 
@@ -50,6 +54,12 @@ def test_keeps_supported_named_api_available(monkeypatch):
     answer = rag.answer_question("Dùng HTTPException thế nào?", sections, "http://localhost")
 
     assert rag.cited_passages(answer, sections) == [(1, sections[0])]
+
+
+def test_code_request_can_define_its_own_pydantic_type():
+    question = "Viết file Python. Tạo model ProductInput rồi dùng ProductInput làm request body."
+    sections = [Document(page_content="Declare a BaseModel as a body parameter.")]
+    assert not rag._missing_named_api(question, sections)
 
 
 def test_missing_chat_model_names_the_pull_command(monkeypatch):
