@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fastapi-doctutor"
-version = "0.2.0"
+version = "0.3.0b1"
 description = "Vietnamese FastAPI tutor using local retrieval and generation"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,6 +15,7 @@ dependencies = [
     "langchain-core>=1.0,<2",
     "langchain-ollama>=1.0,<2",
     "markdown-it-py>=3,<5",
+    "numpy>=1.26,<3",
     "ollama>=0.6,<1",
     "pydantic>=2.7,<3",
     "pyflakes>=3.2,<4",
@@ -23,7 +24,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<10", "fastapi==0.128.0"]
+test = ["pytest>=8,<10", "fastapi==0.128.0", "python-multipart>=0.0.22,<1"]
+space = ["gradio==6.34.0", "transformers==5.27.1", "torch==2.13.0", "lm-format-enforcer==0.11.3"]
 
 [project.scripts]
 fastapi-doctutor = "fastapi_doctutor.cli:main"

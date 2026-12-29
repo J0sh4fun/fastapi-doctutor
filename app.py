@@ -10,7 +10,7 @@ from chromadb.errors import ChromaError
 from langchain_core.documents import Document
 from ollama import ResponseError
 
-from fastapi_doctutor.corpus import FASTAPI_VERSION, TOPICS
+from fastapi_doctutor.corpus import FASTAPI_VERSION, TOPIC_LABELS, TOPICS
 from fastapi_doctutor.rag import (
     DEFAULT_OLLAMA_URL,
     PYTHON_EXAMPLE,
@@ -21,15 +21,6 @@ from fastapi_doctutor.rag import (
 from fastapi_doctutor.retrieval import ANSWER_TOP_K, Retrieval
 
 DATA_DIR = Path(os.getenv("DOCTUTOR_DATA_DIR") or Path(__file__).resolve().parent / "data")
-TOPIC_LABELS = {
-    "all": "Tất cả",
-    "path-params": "Tham số đường dẫn",
-    "query-params": "Tham số truy vấn",
-    "body": "Dữ liệu yêu cầu",
-    "response-model": "Mô hình phản hồi",
-    "dependencies": "Dependency",
-    "handling-errors": "Xử lý lỗi",
-}
 EXAMPLES = (
     (
         "handling-errors",

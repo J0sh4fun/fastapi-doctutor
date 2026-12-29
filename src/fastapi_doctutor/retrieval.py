@@ -8,6 +8,7 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
+from .portable import PortableStore
 from .question import asks_for_code, requested_alias, requested_query_default, requested_response_options, retrieval_query
 from .rag import PYTHON_EXAMPLE
 
@@ -48,7 +49,7 @@ def _code_ranking(
 
 
 class Retrieval:
-    def __init__(self, store: Chroma, *, topic: str | None = None):
+    def __init__(self, store: Chroma | PortableStore, *, topic: str | None = None):
         self.store = store
         self.topic_filter = {"topic": topic} if topic else None
 
@@ -75,9 +76,12 @@ class Retrieval:
         index = self._lexical_with_code if code else self._lexical_prose
         if index is None:
             return []
-        scores = index.get_scores(_tokens(query))
-        ranked = sorted(range(len(self._passages)), key=scores.__getitem__, reverse=True)
-        return [self._passages[position] for position in ranked[:depth] if scores[position] > 0]
+        terms = _tokens(query)
+        scores = index.get_scores(terms)
+        # Small topic filters can give a real match zero or negative IDF.
+        matches = [i for i, counts in enumerate(index.doc_freqs) if any(term in counts for term in terms)]
+        ranked = sorted(matches, key=scores.__getitem__, reverse=True)
+        return [self._passages[position] for position in ranked[:depth]]
 
     def _vector(self, query: str, depth: int) -> list[Document]:
         filters = {"filter": self.topic_filter} if self.topic_filter else {}

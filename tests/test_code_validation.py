@@ -1,5 +1,34 @@
 from fastapi_doctutor.code_validation import example_problem, repair_route_decorators, restore_encoded_newlines
-from fastapi_doctutor.question import example_requirements
+from fastapi_doctutor.question import example_requirements, retrieval_query
+
+
+def test_standalone_apirouter_example_must_attach_router_to_app():
+    question = "Viết file Python dùng APIRouter tạo GET /books và include_router với prefix /api."
+    code = (
+        "from fastapi import APIRouter, FastAPI\napp = FastAPI()\nrouter = APIRouter()\n"
+        '@router.get("/books")\ndef books():\n    return {}\n'
+    )
+    assert "app.include_router" in example_problem(code, question)
+    assert example_problem(code + 'app.include_router(router, prefix="/api")\n', question) is None
+
+
+def test_upload_field_accepts_matching_parameter_or_fastapi_alias():
+    question = "Viết file Python cho POST /archive, nhận multipart trường `document` bằng UploadFile."
+    template = (
+        "from fastapi import FastAPI, File, UploadFile\napp = FastAPI()\n"
+        '@app.post("/archive")\ndef archive(%s):\n    return {}\n'
+    )
+    assert "document" in example_problem(template % "file: UploadFile", question)
+    assert example_problem(template % "document: UploadFile", question) is None
+    assert example_problem(template % "file: UploadFile = File(alias='document')", question) is None
+    assert "document" in example_problem(template % "document: UploadFile = File(alias='wrong')", question)
+    assert "document" in example_problem(template % "document: str", question)
+
+
+def test_query_defaults_boost_does_not_displace_dependency_evidence():
+    contract = "query parameter limit kiểu int, mặc định 3."
+    assert "query parameters default defaults" in retrieval_query(f"Viết file Python với {contract}")
+    assert "query parameters default defaults" not in retrieval_query(f"Dùng alias PageDep với Depends và {contract}")
 
 
 def test_example_checks_names_routes_and_user_supplied_id_without_running_code():

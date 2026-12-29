@@ -51,6 +51,9 @@ def test_reviewed_python_example(case, evidence):
     )
     namespace = {"__name__": "reviewed_example"}
     exec(compile(code, f"<{case['id']}>", "exec"), namespace)
+    if test_function := case.get("requirements", {}).get("test_function"):
+        assert callable(namespace.get(test_function)), f"Missing {test_function}"
+        namespace[test_function]()
     if alias := case.get("requirements", {}).get("alias"):
         assert alias in namespace
         alias_routes = {
@@ -69,9 +72,14 @@ def test_reviewed_python_example(case, evidence):
             assert (check.get("method", "GET").lower(), check["path"].split("?", 1)[0]) in alias_routes
     with TestClient(namespace["app"], follow_redirects=False) as client:
         for check in case["checks"]:
+            uploaded = {
+                field: (item["filename"], item["content"].encode("utf-8"), item["content_type"])
+                for field, item in check.get("request_files", {}).items()
+            }
             response = client.request(
                 check.get("method", "GET"), check["path"],
                 params=check.get("params"), json=check.get("request_json"),
+                headers=check.get("request_headers"), files=uploaded or None,
             )
             assert response.status_code == check["status"]
             if "json" in check:

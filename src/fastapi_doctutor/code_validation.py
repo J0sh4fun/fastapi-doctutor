@@ -8,11 +8,14 @@ from pyflakes.checker import Checker
 from pyflakes.messages import UndefinedLocal, UndefinedName
 
 from .question import (
+    STANDALONE_EXAMPLE,
+    TEST_FUNCTION,
     requested_alias,
     requested_id,
     requested_query_default,
     requested_response_options,
     requested_routes,
+    requested_upload_field,
     requires_request_body,
 )
 
@@ -88,6 +91,28 @@ def _has_query_default(tree: ast.AST, name: str, default: str) -> bool:
     return False
 
 
+def _accepts_upload_field(args: ast.arguments, field: str) -> bool:
+    defaults = {arg.arg: value for arg, value in _parameter_defaults(args)}
+    for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs):
+        file_options = [
+            node for expression in (arg.annotation, defaults.get(arg.arg)) if expression is not None
+            for node in ast.walk(expression) if isinstance(node, ast.Call)
+            and ast.unparse(node.func).split(".")[-1] == "File"
+        ]
+        typed_upload = arg.annotation is not None and any(
+            isinstance(node, (ast.Name, ast.Attribute)) and ast.unparse(node).split(".")[-1] == "UploadFile"
+            for node in ast.walk(arg.annotation)
+        )
+        if not file_options and not typed_upload:
+            continue
+        alias = next((kw.value for call in file_options for kw in call.keywords if kw.arg == "alias"), None)
+        if isinstance(alias, ast.Constant) and alias.value == field:
+            return True
+        if alias is None and arg.arg == field:
+            return True
+    return False
+
+
 def example_problem(code: str, question: str) -> str | None:
     try:
         tree = ast.parse(code)
@@ -100,6 +125,21 @@ def example_problem(code: str, question: str) -> str | None:
             return f"Tên chưa khai báo ở dòng {message.lineno}: {message.message % message.message_args}."
 
     expected = set(requested_routes(question))
+    if expected and STANDALONE_EXAMPLE.search(question):
+        bindings = {
+            node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+        }
+        if "app" not in bindings:
+            return "Ví dụ chạy độc lập phải khai báo biến app = FastAPI()."
+    if "include_router" in question and not any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "include_router"
+        for node in ast.walk(tree)
+    ):
+        return "Gắn APIRouter vào app bằng app.include_router với prefix được yêu cầu."
+    if test := TEST_FUNCTION.search(question):
+        tests = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        if test[1] not in tests:
+            return f"Thiếu hàm kiểm thử {test[1]}."
     declared = {
         (node.func.attr, node.args[0].value): (function, node)
         for function in ast.walk(tree)
@@ -112,7 +152,7 @@ def example_problem(code: str, question: str) -> str | None:
         and isinstance(node.args[0].value, str)
     }
     # Check literal route decorators when the example declares routes this way.
-    if declared and (missing := expected - declared.keys()):
+    if (declared or STANDALONE_EXAMPLE.search(question)) and (missing := expected - declared.keys()):
         method, path = sorted(missing)[0]
         return f"Thiếu route đúng theo đề bài: {method.upper()} {path}."
 
@@ -124,6 +164,12 @@ def example_problem(code: str, question: str) -> str | None:
         name, annotation, default = query
         if not _has_query_default(tree, name, default):
             return f"Giữ khai báo query parameter {name}: {annotation} = {default} theo đề bài."
+    if field := requested_upload_field(question):
+        if not any(
+            _accepts_upload_field(function.args, field)
+            for route, (function, _) in declared.items() if not expected or route in expected
+        ):
+            return f"Giữ đúng tên trường multipart {field} trong chữ ký route hoặc qua File(alias={field!r})."
     if requires_request_body(question):
         models = {
             node.name for node in tree.body if isinstance(node, ast.ClassDef)

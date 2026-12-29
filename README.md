@@ -1,8 +1,8 @@
 # FastAPI DocTutor
 
-FastAPI DocTutor is a local retrieval-augmented generation (RAG) assistant for learning FastAPI in Vietnamese. Ask a question in Streamlit or in the terminal to get a Vietnamese explanation, a Python example when appropriate, and citations you can open in the official documentation.
+FastAPI DocTutor is a retrieval-augmented generation (RAG) assistant for learning FastAPI in Vietnamese. Ask a question in Gradio, Streamlit, or the terminal to get a Vietnamese explanation, a Python example when appropriate, and citations you can open in the official documentation.
 
-Version **0.2** covers **path parameters**, **query parameters**, **request bodies**, **response models**, **dependencies**, and **error handling** from the English FastAPI tutorial at release **`0.128.0`**. Embeddings and answer generation run in Ollama on your machine. After setup, you can ask questions and read cached source passages offline. Opening the original GitHub source links requires an internet connection.
+The **0.3 beta** indexes **135 sections** from the English FastAPI tutorial at release **`0.128.0`**. It covers path parameters, query parameters, request bodies, response models, dependencies, error handling, testing, routers and larger applications, CORS, and file uploads. Streamlit and the terminal use local Ollama. Gradio on ZeroGPU uses pinned Qwen Transformers checkpoints. BM25 lookup and the reviewed lessons work without a model connection. Opening an original GitHub source link requires an internet connection.
 
 ## Quickstart
 
@@ -44,7 +44,7 @@ ollama pull qwen3:4b-instruct-2507-q4_K_M
 .\.venv\Scripts\python -m streamlit run app.py
 ```
 
-The `index` command downloads the pinned FastAPI archive, expands the tutorial's Python snippets, and indexes 86 documentation sections. It stores the archive in `data/fastapi/`, the persistent Chroma collection in `data/chroma/`, and the index manifest in `data/index.json`. If you already ran the previous release, rerun `index` to switch to the six-topic collection. The command reuses the cached archive and preserves the earlier collection.
+The `index` command downloads the pinned FastAPI archive, expands tutorial Python snippets, and indexes 135 documentation sections. It stores the archive in `data/fastapi/`, the persistent Chroma collection in `data/chroma/`, and the index manifest in `data/index.json`. Rerun `index` to use the ten-topic collection. The command reuses the cached archive and preserves the earlier collection.
 
 Open [FastAPI DocTutor](http://127.0.0.1:8501). Choose a sample or enter a Vietnamese question. Each numbered citation links to the pinned tutorial source and includes an expandable copy of the retrieved passage. The Streamlit server binds to `127.0.0.1` by default.
 
@@ -58,6 +58,8 @@ Use **Chủ đề** to restrict retrieval to one topic. Choose **Tất cả** fo
 | Request a runnable example | `Viết một file Python FastAPI có GET /items, với tham số query limit mặc định là 10.` |
 | Learn how to return an HTTP error | `Không tìm thấy item theo ID thì dùng HTTPException thế nào để trả lỗi 404?` |
 | Combine a path parameter and a request body | `Dùng item_id trên đường dẫn và nhận Pydantic model từ JSON trong cùng route POST thế nào?` |
+| Test a route | `Làm sao dùng TestClient kiểm tra mã trạng thái và JSON của một route?` |
+| Receive an uploaded file | `UploadFile đọc tệp multipart thế nào?` |
 | Try a question outside the indexed topics | `Dùng StaticFiles thế nào để phục vụ tệp tĩnh trong FastAPI?` |
 
 ## Command-line usage
@@ -70,6 +72,8 @@ Run `search` to inspect which sections rank highest. Run `ask` to generate a cit
 ```
 
 `search` defaults to five passages and `ask` defaults to four. Both accept `--retriever auto`, `vector`, `bm25`, or `hybrid`. Use a positive integer for `--top-k`. Place global options such as `--data-dir` and `--ollama-url` before the subcommand.
+
+`search --retriever bm25` reads the cached archive directly. It can run before building Chroma and with Ollama stopped.
 
 ```powershell
 .\.venv\Scripts\python -X utf8 -m fastapi_doctutor.cli --data-dir ./data --ollama-url http://127.0.0.1:11434 index
@@ -126,7 +130,34 @@ Dot-source [config.example.ps1](config.example.ps1) from the repository root wit
 .\.venv\Scripts\python -m pytest
 ```
 
-The default pytest suite uses local fixtures and can run with Ollama stopped. It covers corpus parsing, index persistence, ranking, answer and citation handling, code validation, and the Streamlit interface. The GitHub Actions workflow runs this suite on Windows. Run live Ollama benchmarks separately.
+The default pytest suite uses local fixtures and can run with Ollama stopped. It covers corpus parsing, both index formats, ranking, answer and citation handling, code validation, the Streamlit interface, and the HTTP behavior of ten reviewed lessons. GitHub Actions runs the suite on Windows and Linux. A separate Linux job tests Gradio with its compatible FastAPI and Starlette versions. Run live model benchmarks separately.
+
+### Gradio and private ZeroGPU staging
+
+Use a separate Python 3.12 environment for Gradio. The `test` extra pins FastAPI to `0.128.0` for executing examples, while Gradio needs a newer Starlette runtime.
+
+```powershell
+python -m pip install -e '.[space]'
+python -m fastapi_doctutor.portable --data-dir data --output data/portable
+python gradio_app.py
+```
+
+The portable build writes the corpus and normalized vectors to `data/portable/`. Its manifest hashes the corpus and records the encoder revision, precision, preprocessing and query instruction. The local Gradio startup uses CPU lookup and lessons. Set `DOCTUTOR_TRANSFORMERS_DEVICE=cpu` or `cuda` to load both checkpoints locally if the machine can run them. `DOCTUTOR_PORTABLE_DIR` selects a different bundle directory.
+
+Prepare the Gradio Space payload with `python -m space.prepare --index data/portable --output data/space-beta`. The payload contains the pinned Space configuration, application, requirements, corpus, vectors and FastAPI documentation license. Upload that directory to a **private Gradio Space** with free ZeroGPU for staging. The temporary `--encoder-only` payload can export `vectors.npz` from a private ZeroGPU Space if local CPU indexing is slow. Download the matching artifact alongside `corpus.json`, then prepare the full Space payload. Only set `DOCTUTOR_ENABLE_EVALUATION=1` on private staging to expose the benchmark endpoints. [ZeroGPU requirements](https://huggingface.co/docs/hub/spaces-zerogpu)
+
+To roll staging back, restore the last verified Space commit, keeping its corpus, vector index and model configuration together. Check CPU lookup and a cited response after the Space returns to Running. [Beta verification report](evaluation/REPORT_V03.md)
+
+Verify `vector`, `bm25`, `hybrid` and `auto` on the six- and ten-topic profiles using the same encoder and rows. Keep the v0.2 dataset unchanged. The v0.3 set contains 20 questions for the new topics, including four code cases, plus ten questions beyond the beta corpus. CORS is in scope for v0.3 and remains out of scope only in the six-topic historical profile.
+
+```powershell
+python -m evaluation.benchmark --dataset evaluation/acceptance_v02.jsonl --portable-dir data/portable --compare-core --space OWNER/PRIVATE-SPACE --output data/beta-regression.json --answers --code-only
+python -m evaluation.benchmark --dataset evaluation/acceptance_v03.jsonl --portable-dir data/portable --space OWNER/PRIVATE-SPACE --output data/beta-acceptance.json --answers
+```
+
+Use the regular Ollama commands below for a separate local run. With a portable bundle and no `--space`, the benchmark compares retrieval using the local Transformers encoder.
+
+If ZeroGPU refuses a request because of quota, the benchmark saves completed rows and stops generation. Rerun the same command with `--resume` after the quota resets. Resume requires the same Space revision, dataset, profile, index and answer mode.
 
 ### Compare retrieval and regenerate answers
 

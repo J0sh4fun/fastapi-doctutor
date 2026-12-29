@@ -2,6 +2,7 @@
 
 import posixpath
 import re
+from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile
@@ -17,13 +18,33 @@ ARCHIVE_URL = (
     f"{FASTAPI_VERSION}"
 )
 TUTORIAL = "docs/en/docs/tutorial"
-TOPICS = {
+CORE_TOPICS = {
     "path-params": "path-params.md",
     "query-params": "query-params.md",
     "body": "body.md",
     "response-model": "response-model.md",
     "dependencies": "dependencies/index.md",
     "handling-errors": "handling-errors.md",
+}
+TOPICS = {
+    **CORE_TOPICS,
+    "testing": "testing.md",
+    "bigger-applications": "bigger-applications.md",
+    "cors": "cors.md",
+    "request-files": "request-files.md",
+}
+TOPIC_LABELS = {
+    "all": "Tất cả",
+    "path-params": "Tham số đường dẫn",
+    "query-params": "Tham số truy vấn",
+    "body": "Dữ liệu yêu cầu",
+    "response-model": "Mô hình phản hồi",
+    "dependencies": "Dependency",
+    "handling-errors": "Xử lý lỗi",
+    "testing": "Kiểm thử",
+    "bigger-applications": "Cấu trúc dự án và APIRouter",
+    "cors": "CORS",
+    "request-files": "Tải tệp lên",
 }
 ANCHOR = re.compile(r"\s+\{\s*#([\w-]+)\s*\}$")
 SNIPPET = re.compile(
@@ -117,12 +138,12 @@ def _split_page(markdown: str, topic: str, path: str) -> list[Document]:
     return documents
 
 
-def load_sections(archive_path: Path) -> list[Document]:
+def load_sections(archive_path: Path, *, topics: Mapping[str, str] = TOPICS) -> list[Document]:
     """Keep each section and its Python examples in the same passage."""
     root = f"fastapi-{FASTAPI_VERSION}"
     documents = []
     with ZipFile(archive_path) as archive:
-        for topic, filename in TOPICS.items():
+        for topic, filename in topics.items():
             path = str(PurePosixPath(TUTORIAL) / filename)
             markdown = archive.read(f"{root}/{path}").decode("utf-8")
             sections = _split_page(markdown, topic, path)

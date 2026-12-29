@@ -26,6 +26,9 @@ QUERY_DEFAULT = re.compile(
     r"\bquery(?:\s+parameter)?\s+[\x60]?([a-z_]\w*)[\x60]?\s+kiểu\s+"
     r"(int|float|bool|str)\s*,?\s+mặc định\s+(None|True|False|-?\d+(?:\.\d+)?)\b"
 )
+STANDALONE_EXAMPLE = re.compile(r"\b(?:file|tệp|script)\s+Python\b|\bchạy\s+độc\s+lập\b", re.IGNORECASE)
+TEST_FUNCTION = re.compile(r"\b(test_[a-zA-Z_]\w*)\b")
+UPLOAD_FIELD = re.compile(r"\b(?:trường(?:\s+tên)?|field(?:\s+named)?)\s+[\x60]?([A-Za-z_][A-Za-z0-9_]*)\b", re.IGNORECASE)
 RESPONSE_MODEL_OPTION = re.compile(
     r"\b(không\s+)?(?:dùng|sử dụng|khai báo|truyền|đặt|bật)\s+[\x60]?"
     r"(response_model_exclude_unset|response_model)\b(?:\s*=\s*(None|True|False)\b)?",
@@ -38,6 +41,10 @@ SEARCH_BOILERPLATE = re.compile(
     re.IGNORECASE,
 )
 SEARCH_TERMS = (
+    (r"\b(?:testclient|pytest|kiểm\s+thử)\b", "testing using TestClient pytest"),
+    (r"\b(?:apirouter|include_router|router\s+con|router\s+cha)\b", "bigger applications APIRouter include router"),
+    (r"\b(?:cors|corsmiddleware|preflight)\b", "CORS CORSMiddleware cross origin"),
+    (r"\b(?:uploadfile|multipart|tải\s+tệp|tệp\s+tải)\b", "request files UploadFile form data"),
     (r"\b(?:thứ tự\s+(?:route|đường dẫn)|route\s+cố định|order\s+matters)\b",
      "path parameters order matters fixed path before dynamic path"),
     (r"\b(?:request\s+body|json\s+body|body\s+json|dữ liệu\s+yêu cầu)\b",
@@ -72,6 +79,13 @@ def requested_query_default(question: str) -> tuple[str, str, str] | None:
     return (match[1], match[2], match[3]) if match else None
 
 
+def requested_upload_field(question: str) -> str | None:
+    if re.search(r"\b(?:UploadFile|multipart)\b", question, re.IGNORECASE):
+        match = UPLOAD_FIELD.search(question)
+        return match[1] if match else None
+    return None
+
+
 def requested_response_options(question: str) -> dict[str, str | None]:
     return {
         name.lower(): value.title() if value else ("True" if name.lower().endswith("_unset") else None)
@@ -92,8 +106,19 @@ def example_requirements(question: str) -> str:
     lines = ["Nếu có căn cứ, trường code chứa toàn bộ mã Python."]
     routes = requested_routes(question)
     if routes:
-        decorators = [f"@app.{method}({json.dumps(path, ensure_ascii=False)})" for method, path in routes]
+        owner = "router" if re.search(r"\bAPIRouter\b", question) else "app"
+        decorators = [f"@{owner}.{method}({json.dumps(path, ensure_ascii=False)})" for method, path in routes]
         lines.append("Khai báo đủ các route với đường dẫn chính xác sau. " + ", ".join(decorators))
+    if STANDALONE_EXAMPLE.search(question):
+        lines.append("Ví dụ chạy độc lập phải khai báo biến app = FastAPI() và đủ import.")
+    if re.search(r"\bHTTPException\b", question):
+        lines.append("Dùng raise HTTPException và giữ status_code, detail, headers của đề bài. Giá trị header là chuỗi.")
+    if "include_router" in question:
+        lines.append("Gắn APIRouter vào app bằng app.include_router với prefix được yêu cầu.")
+    if test := TEST_FUNCTION.search(question):
+        lines.append(f"Khai báo hàm {test[1]}, gọi TestClient và kiểm tra phản hồi bằng assert.")
+    if field := requested_upload_field(question):
+        lines.append(f"Giữ đúng tên trường multipart {field} trong chữ ký hàm hoặc đặt File(alias={json.dumps(field)}).")
     if match := JSON_KEYS.search(question):
         keys = re.split(r"\s*(?:,|\s+và\s+)\s*", match["keys"])
         values = [key.strip("`") for key in keys]
@@ -133,4 +158,6 @@ def retrieval_query(question: str) -> str:
     if asks_for_code(question):
         focused = " ".join(SEARCH_BOILERPLATE.sub(" ", question).split()).strip(" .,") or question
     terms = [text for pattern, text in SEARCH_TERMS if re.search(pattern, question, re.I)]
+    if requested_query_default(question) and not requested_alias(question) and not requires_request_body(question):
+        terms.append("query parameters default defaults")
     return " ".join([focused, *terms])

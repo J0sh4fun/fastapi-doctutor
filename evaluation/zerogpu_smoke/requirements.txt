@@ -1,0 +1,4 @@
+torch==2.13.0
+transformers==5.27.1
+rank-bm25==0.2.2
+pyflakes==3.4.0
