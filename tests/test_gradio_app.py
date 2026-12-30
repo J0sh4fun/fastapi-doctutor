@@ -1,17 +1,21 @@
 import json
+from threading import Event
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 
 pytest.importorskip("gradio")
 
+from fastapi_doctutor import runtime
 from fastapi_doctutor.corpus import FASTAPI_VERSION
 from fastapi_doctutor.lessons import LESSONS
 from fastapi_doctutor.portable import CORPUS_FILE
-from gradio_app import AI_UNAVAILABLE, DocTutor, create_app
+from gradio_app import AI_TIMEOUT, AI_UNAVAILABLE, CORPUS_UNAVAILABLE, DocTutor, create_app
 
 
-def test_gradio_cpu_lookup_and_sample_do_not_enter_ai_queue(tmp_path):
+@pytest.fixture
+def tutor(tmp_path):
     (tmp_path / CORPUS_FILE).write_text(json.dumps({
         "fastapi_version": FASTAPI_VERSION,
         "passages": [
@@ -20,11 +24,16 @@ def test_gradio_cpu_lookup_and_sample_do_not_enter_ai_queue(tmp_path):
             }} for key, lesson in LESSONS.items()
         ],
     }), encoding="utf-8")
-    demo = create_app(DocTutor(tmp_path))
+    return DocTutor(tmp_path)
+
+
+def test_gradio_cpu_lookup_and_sample_do_not_enter_ai_queue(tutor):
+    demo = create_app(tutor)
     with TestClient(demo.app) as client:
         dependencies = client.get("/config").json()["dependencies"]
         assert any(dep["api_name"] == "lookup" and dep["queue"] is False for dep in dependencies)
         assert any(dep["api_name"] == "ask" and dep["queue"] is True for dep in dependencies)
+        assert all(dep["api_name"] not in ("evaluate", "rank_batch") for dep in dependencies)
         result = client.post("/gradio_api/run/lookup", json={"data": ["request-files", "request-files"]})
         result.raise_for_status()
         assert "https://example.com/request-files" in result.json()["data"][0]
@@ -33,3 +42,100 @@ def test_gradio_cpu_lookup_and_sample_do_not_enter_ai_queue(tmp_path):
         assert "UploadFile" in sample.json()["data"][1]
     ask = next(fn.fn for fn in demo.fns.values() if fn.api_name == "ask")
     assert ask("DocTutor có tìm được UploadFile không?", "request-files")[0] == AI_UNAVAILABLE
+
+
+def test_timeout_leaves_cpu_lookup_available(tutor, monkeypatch):
+    def handle_timeout(question, topic):
+        raise TimeoutError
+
+    monkeypatch.setattr(tutor, "ask", handle_timeout)
+    monkeypatch.setattr(tutor, "ollama_store", object())
+    demo = create_app(tutor)
+    ask = next(fn.fn for fn in demo.fns.values() if fn.api_name == "ask")
+    assert ask("UploadFile hoạt động thế nào?", "request-files")[0] == AI_TIMEOUT
+    assert "https://example.com/request-files" in tutor.lookup("request-files", "request-files")
+
+
+def test_ollama_routes_index_and_generation_to_their_configured_servers(tutor, tmp_path, monkeypatch):
+    cpu = "http://127.0.0.1:11456"
+    gpu = "http://127.0.0.1:11457"
+    monkeypatch.setenv("OLLAMA_HOST", cpu)
+    monkeypatch.delenv("DOCTUTOR_OLLAMA_EMBED_URL", raising=False)
+    monkeypatch.delenv("DOCTUTOR_OLLAMA_GENERATE_URL", raising=False)
+    assert runtime.ollama_urls() == (cpu, cpu)
+    monkeypatch.setenv("DOCTUTOR_OLLAMA_GENERATE_URL", gpu)
+    docs = list(tutor.sections.values())
+    store = Mock()
+    store.get.return_value = {
+        "documents": [doc.page_content for doc in docs],
+        "metadatas": [doc.metadata for doc in docs],
+    }
+    index = Mock(return_value=store)
+    answer = Mock(side_effect=ConnectionError)
+    monkeypatch.setattr(runtime, "open_index", index)
+    monkeypatch.setattr(runtime, "answer_question", answer)
+    monkeypatch.setattr(tutor, "retrieve", Mock(return_value=docs[:1]))
+    tutor.load_ollama(tmp_path, *runtime.ollama_urls())
+    index.assert_called_once_with(tmp_path, cpu, timeout=15)
+
+    demo = create_app(tutor)
+    ask = next(fn.fn for fn in demo.fns.values() if fn.api_name == "ask")
+    assert ask("UploadFile hoạt động thế nào?", "request-files")[0] == AI_UNAVAILABLE
+    assert answer.call_args.args[2] == gpu
+    assert "https://example.com/request-files" in tutor.lookup("request-files", "request-files")
+    assert "UploadFile" in tutor.lesson("request-files")[1]
+
+
+def test_broken_ollama_index_keeps_corpus_and_lessons_available(tutor, tmp_path):
+    (tmp_path / "index.json").write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError):
+        tutor.load_ollama(tmp_path, "http://127.0.0.1:11456")
+    demo = create_app(tutor)
+    ask = next(fn.fn for fn in demo.fns.values() if fn.api_name == "ask")
+    assert ask("UploadFile hoạt động thế nào?", "request-files")[0] == AI_UNAVAILABLE
+    assert "https://example.com/request-files" in tutor.lookup("request-files", "request-files")
+    assert "UploadFile" in tutor.lesson("request-files")[1]
+
+
+def test_full_ai_queue_still_serves_lookup_and_lesson(tutor, monkeypatch):
+    started, release = Event(), Event()
+
+    def hold_ai(question, topic):
+        started.set()
+        release.wait(10)
+        raise TimeoutError
+
+    monkeypatch.setattr(tutor, "ask", hold_ai)
+    monkeypatch.setattr(tutor, "ollama_store", object())
+    demo = create_app(tutor)
+    ask = next(fn for fn in demo.fns.values() if fn.api_name == "ask")
+    with TestClient(demo.app) as client:
+        client.get("/gradio_api/startup-events").raise_for_status()
+
+        def enqueue(number):
+            return client.post("/gradio_api/queue/join", json={
+                "data": ["UploadFile", "request-files"], "fn_index": ask._id, "session_hash": f"test-{number}",
+            })
+
+        try:
+            assert enqueue(0).status_code == 200
+            assert started.wait(5)
+            for number in range(1, 7):
+                assert enqueue(number).status_code == 200
+            full = enqueue(7)
+            assert full.status_code == 503 and "Queue is full" in full.json()["detail"]
+            result = client.post("/gradio_api/run/lookup", json={"data": ["request-files", "request-files"]})
+            assert "https://example.com/request-files" in result.json()["data"][0]
+            lesson = client.post("/gradio_api/run/lesson", json={"data": ["request-files"]})
+            assert "UploadFile" in lesson.json()["data"][1]
+        finally:
+            release.set()
+
+
+def test_corrupt_corpus_reports_unavailable(tmp_path):
+    (tmp_path / CORPUS_FILE).write_text("{", encoding="utf-8")
+    demo = create_app(DocTutor(tmp_path))
+    with TestClient(demo.app) as client:
+        response = client.post("/gradio_api/run/lookup", json={"data": ["UploadFile", "all"]})
+        response.raise_for_status()
+        assert response.json()["data"] == [CORPUS_UNAVAILABLE]

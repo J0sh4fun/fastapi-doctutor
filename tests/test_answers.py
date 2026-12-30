@@ -97,6 +97,42 @@ def test_repairs_code_once_and_renders_only_the_validated_example(monkeypatch):
     assert rag.cited_passages(answer, sections) == [(1, sections[0])]
 
 
+@pytest.mark.parametrize(
+    ("code", "shown"),
+    [
+        ("from fastapi import FastAPI\napp = FastAPI()", True),
+        ("app = FastAPI()", False),
+    ],
+)
+def test_explanation_returns_after_validating_optional_code(code, shown):
+    sections = [Document(page_content="Create a FastAPI instance to start the application.")]
+    responses = iter([AIMessage(content=rag.ModelAnswer(
+        answer="Tạo một đối tượng FastAPI để khởi tạo ứng dụng.", code=code, citations=[1],
+    ).model_dump_json())])
+
+    answer = rag.generate_answer("FastAPI được khởi tạo thế nào?", sections, lambda _: next(responses))
+
+    assert answer.startswith("Tạo một đối tượng FastAPI để khởi tạo ứng dụng.")
+    assert rag.cited_passages(answer, sections) == [(1, sections[0])]
+    assert bool(rag.PYTHON_EXAMPLE.search(answer)) is shown
+    if not shown:
+        assert code not in answer
+
+
+def test_explanation_can_retry_an_unreadable_model_response():
+    sections = [Document(page_content="Create a FastAPI instance to start the application.")]
+    responses = iter([
+        AIMessage(content="{"),
+        AIMessage(content=rag.ModelAnswer(
+            answer="Tạo một đối tượng FastAPI để khởi tạo ứng dụng.", code=None, citations=[1],
+        ).model_dump_json()),
+    ])
+
+    answer = rag.generate_answer("FastAPI được khởi tạo thế nào?", sections, lambda _: next(responses))
+
+    assert rag.cited_passages(answer, sections) == [(1, sections[0])]
+
+
 def test_withholds_code_after_failed_repair(monkeypatch):
     invocations = []
 

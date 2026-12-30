@@ -119,6 +119,11 @@ def example_requirements(question: str) -> str:
         lines.append(f"Khai báo hàm {test[1]}, gọi TestClient và kiểm tra phản hồi bằng assert.")
     if field := requested_upload_field(question):
         lines.append(f"Giữ đúng tên trường multipart {field} trong chữ ký hàm hoặc đặt File(alias={json.dumps(field)}).")
+    if re.search(r"\bUploadFile\b", question, re.I):
+        lines.append(
+            "Nếu cần đọc tệp trong route async, dùng await upload.read(), với upload là tham số UploadFile. "
+            "upload.file là tệp đồng bộ."
+        )
     if match := JSON_KEYS.search(question):
         keys = re.split(r"\s*(?:,|\s+và\s+)\s*", match["keys"])
         values = [key.strip("`") for key in keys]

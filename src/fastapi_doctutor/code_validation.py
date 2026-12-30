@@ -91,6 +91,13 @@ def _has_query_default(tree: ast.AST, name: str, default: str) -> bool:
     return False
 
 
+def _is_upload_file(annotation: ast.expr | None) -> bool:
+    return annotation is not None and any(
+        isinstance(node, (ast.Name, ast.Attribute)) and ast.unparse(node).split(".")[-1] == "UploadFile"
+        for node in ast.walk(annotation)
+    )
+
+
 def _accepts_upload_field(args: ast.arguments, field: str) -> bool:
     defaults = {arg.arg: value for arg, value in _parameter_defaults(args)}
     for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs):
@@ -99,17 +106,28 @@ def _accepts_upload_field(args: ast.arguments, field: str) -> bool:
             for node in ast.walk(expression) if isinstance(node, ast.Call)
             and ast.unparse(node.func).split(".")[-1] == "File"
         ]
-        typed_upload = arg.annotation is not None and any(
-            isinstance(node, (ast.Name, ast.Attribute)) and ast.unparse(node).split(".")[-1] == "UploadFile"
-            for node in ast.walk(arg.annotation)
-        )
-        if not file_options and not typed_upload:
+        if not file_options and not _is_upload_file(arg.annotation):
             continue
         alias = next((kw.value for call in file_options for kw in call.keywords if kw.arg == "alias"), None)
         if isinstance(alias, ast.Constant) and alias.value == field:
             return True
         if alias is None and arg.arg == field:
             return True
+    return False
+
+
+def _awaits_sync_upload_method(function: ast.AST) -> bool:
+    if not isinstance(function, ast.AsyncFunctionDef):
+        return False
+    parameters = (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
+    uploads = {parameter.arg for parameter in parameters if _is_upload_file(parameter.annotation)}
+    for node in ast.walk(function):
+        match node:
+            case ast.Await(value=ast.Call(func=ast.Attribute(
+                value=ast.Attribute(value=ast.Name(id=name), attr="file"), attr=method,
+            ))):
+                if name in uploads and method in ("read", "seek", "write", "close"):
+                    return True
     return False
 
 
@@ -170,6 +188,8 @@ def example_problem(code: str, question: str) -> str | None:
             for route, (function, _) in declared.items() if not expected or route in expected
         ):
             return f"Giữ đúng tên trường multipart {field} trong chữ ký route hoặc qua File(alias={field!r})."
+    if any(_awaits_sync_upload_method(function) for function, _ in declared.values()):
+        return "Dùng phương thức async trực tiếp trên UploadFile, ví dụ await upload.read(). Thuộc tính upload.file là tệp đồng bộ."
     if requires_request_body(question):
         models = {
             node.name for node in tree.body if isinstance(node, ast.ClassDef)

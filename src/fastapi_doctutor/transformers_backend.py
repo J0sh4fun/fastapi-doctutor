@@ -64,17 +64,18 @@ class QwenEncoder:
 
 
 class QwenChat:
-    def __init__(self, device: str):
+    def __init__(self, device: str, *, cache_dir: Path | None = None, offline: bool = False):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
         self.device = device
-        self.tokenizer = AutoTokenizer.from_pretrained(CHAT_REPO, revision=CHAT_REVISION)
+        options = {"revision": CHAT_REVISION, "cache_dir": cache_dir, "local_files_only": offline}
+        self.tokenizer = AutoTokenizer.from_pretrained(CHAT_REPO, **options)
         self.tokenizer_data = _tokenizer_data(self.tokenizer)
         self.schema = ModelAnswer.model_json_schema() | {"additionalProperties": False}
         self.model = AutoModelForCausalLM.from_pretrained(
-            CHAT_REPO, revision=CHAT_REVISION, dtype=torch.bfloat16,
+            CHAT_REPO, dtype=torch.bfloat16, **options,
         ).to(device).eval()
 
     def invoke(self, messages: list[BaseMessage]) -> AIMessage:

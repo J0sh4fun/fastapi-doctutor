@@ -2,6 +2,7 @@
 
 import re
 from collections import defaultdict
+from collections.abc import Collection
 from functools import cached_property
 
 from langchain_chroma import Chroma
@@ -9,7 +10,14 @@ from langchain_core.documents import Document
 from rank_bm25 import BM25Okapi
 
 from .portable import PortableStore
-from .question import asks_for_code, requested_alias, requested_query_default, requested_response_options, retrieval_query
+from .question import (
+    asks_for_code,
+    requested_alias,
+    requested_query_default,
+    requested_response_options,
+    requested_upload_field,
+    retrieval_query,
+)
 from .rag import PYTHON_EXAMPLE
 
 STRATEGIES = ("auto", "vector", "bm25", "hybrid")
@@ -42,6 +50,14 @@ def _code_ranking(
     # A named decorator option has a stronger evidence signal than generic model prose.
     options = requested_response_options(question)
     matches = [doc for doc in lexical if options.keys() & set(_tokens(doc.metadata.get("title", "")))]
+    if requested_upload_field(question) and not re.search(r"\b(?:nhiều|multiple)\b|\blist\s*\[", question, re.I):
+        # A named single-file field needs a direct UploadFile example before list examples.
+        matches.extend(
+            doc for doc in lexical
+            if doc.metadata.get("topic") == "request-files"
+            and "uploadfile" in _tokens(doc.metadata.get("title", ""))
+            and PYTHON_EXAMPLE.search(doc.page_content)
+        )
     # For explicit query contracts, keep lexical examples together before semantic matches.
     terms_first = bool(requested_alias(question) or requested_query_default(question))
     first = (*lexical[:2], *vector[:2]) if terms_first else (*lexical[:1], *vector[:2], *lexical[1:2])
@@ -49,9 +65,14 @@ def _code_ranking(
 
 
 class Retrieval:
-    def __init__(self, store: Chroma | PortableStore, *, topic: str | None = None):
+    def __init__(
+        self, store: Chroma | PortableStore, *, topic: str | None = None,
+        topics: Collection[str] | None = None,
+    ):
         self.store = store
         self.topic_filter = {"topic": topic} if topic else None
+        if topics is not None and topic is None:
+            self.topic_filter = {"topic": {"$in": sorted(topics)}}
 
     @cached_property
     def _passages(self) -> list[Document]:

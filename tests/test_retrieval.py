@@ -94,3 +94,20 @@ def test_auto_promotes_an_exact_decorator_option_in_a_section_title(monkeypatch)
 
     assert retrieval.search(question, k=1) == [exact]
     assert retrieval.search(question, k=1, strategy="vector") == [generic]
+
+
+def test_auto_prefers_a_single_upload_example_for_a_named_multipart_field(monkeypatch):
+    single = Document(
+        page_content="~~~python\ndef accept(document: UploadFile): ...\n~~~",
+        metadata={"section_id": "single", "topic": "request-files", "title": "File Parameters with UploadFile"},
+    )
+    multiple = Document(
+        page_content="~~~python\ndef accept(documents: list[UploadFile]): ...\n~~~",
+        metadata={"section_id": "multiple", "topic": "request-files", "title": "Multiple File Uploads"},
+    )
+    store = Mock()
+    store.similarity_search.return_value = [multiple, single]
+    retrieval = Retrieval(store)
+    monkeypatch.setattr(retrieval, "_bm25", lambda *args, **kwargs: [multiple, single])
+    assert retrieval.search("Viết file Python nhận multipart trường document bằng UploadFile.", k=1) == [single]
+    assert retrieval.search("Viết file Python nhận nhiều tệp multipart trường documents bằng UploadFile.", k=1) == [multiple]

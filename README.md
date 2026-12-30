@@ -79,6 +79,114 @@ Run `search` to inspect which sections rank highest. Run `ask` to generate a cit
 .\.venv\Scripts\python -X utf8 -m fastapi_doctutor.cli --data-dir ./data --ollama-url http://127.0.0.1:11434 index
 ```
 
+## Windows beta through Tailscale Funnel
+
+The Windows candidate uses two Ollama servers on loopback. The CPU server embeds questions for the Chroma index. The Quadro T2000 server runs Qwen 4B Q4 with a 6,144-token context and one active generation. Gradio serves Tra cứu and Bài mẫu directly from the portable corpus on CPU. Use a separate Gradio environment from the FastAPI `0.128.0` test environment.
+
+```powershell
+python -m pip install -e . gradio==6.34.0
+```
+
+When using the Windows CPU + GPU candidate archive, install `requirements-cpu-gpu-win-py313.lock` with Python 3.13, then run `python -m pip install -e . --no-deps` to use the recorded runtime versions.
+
+Pull both model tags once into a shared cache. Set `OLLAMA_MODELS` to that same directory in both server windows when using a non-default cache. Start embedding in its own PowerShell window.
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11456'
+$env:OLLAMA_NO_CLOUD = '1'
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:OLLAMA_VULKAN = '0'
+$env:OLLAMA_NUM_PARALLEL = '1'
+$env:OLLAMA_MAX_LOADED_MODELS = '1'
+ollama serve
+```
+
+Start generation in a separate PowerShell window.
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11457'
+$env:OLLAMA_NO_CLOUD = '1'
+$env:CUDA_VISIBLE_DEVICES = '0'
+$env:OLLAMA_LLM_LIBRARY = 'cuda_v12'
+$env:OLLAMA_VULKAN = '0'
+$env:OLLAMA_NUM_PARALLEL = '1'
+$env:OLLAMA_MAX_LOADED_MODELS = '1'
+ollama serve
+```
+
+Use the following environment for both Gradio and `evaluation.benchmark --app-backend ollama`. The packaged candidate includes the matching portable corpus, Chroma index and index manifest. To rebuild the index, point `OLLAMA_HOST` at the embedding URL before running the `index` command.
+
+```powershell
+$env:DOCTUTOR_BACKEND = 'ollama'
+$env:DOCTUTOR_OLLAMA_EMBED_URL = 'http://127.0.0.1:11456'
+$env:DOCTUTOR_OLLAMA_GENERATE_URL = 'http://127.0.0.1:11457'
+$env:DOCTUTOR_DATA_DIR = (Resolve-Path 'data/beta-ollama').Path
+$env:DOCTUTOR_PORTABLE_DIR = (Resolve-Path 'data/portable').Path
+python -X utf8 gradio_app.py
+```
+
+Warm up both servers with one cited AI question before each session. Run `ollama ps` against each host to verify CPU embedding and CUDA offload for generation. Check Tra cứu and Bài mẫu on `http://127.0.0.1:7860`. Use the procedures below for local acceptance and the off-tailnet rehearsal. [CPU + GPU acceptance report](evaluation/REPORT_CPU_GPU_FUNNEL.md)
+
+### CPU rollback
+
+The public beta can run Gradio and a CPU-only Ollama server on the same Windows machine. Use a separate Gradio environment from the FastAPI `0.128.0` test environment.
+
+```powershell
+python -m pip install -e . gradio==6.34.0
+```
+
+If you are running from the Windows CPU candidate archive, install `requirements-cpu-win-py313.lock` with Python 3.13, then run `python -m pip install -e . --no-deps` to use the recorded runtime versions.
+
+With both model tags pulled, start Ollama in a dedicated PowerShell window. `OLLAMA_MODELS` can point at an existing model cache.
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11437'
+$env:OLLAMA_NO_CLOUD = '1'
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:OLLAMA_VULKAN = '0'
+$env:OLLAMA_NUM_PARALLEL = '1'
+ollama serve
+```
+
+Start Gradio with the packaged Chroma index and portable corpus. Clear both per-role addresses so embedding and generation use the CPU server. If the artifacts need rebuilding, run the `index` command and export the portable corpus from the same data directory.
+
+```powershell
+$env:OLLAMA_HOST = 'http://127.0.0.1:11437'
+Remove-Item Env:DOCTUTOR_OLLAMA_EMBED_URL, Env:DOCTUTOR_OLLAMA_GENERATE_URL -ErrorAction SilentlyContinue
+$env:DOCTUTOR_DATA_DIR = (Resolve-Path 'data/beta-ollama').Path
+$env:DOCTUTOR_PORTABLE_DIR = (Resolve-Path 'data/portable').Path
+$env:DOCTUTOR_BACKEND = 'ollama'
+python -X utf8 gradio_app.py
+```
+
+Verify CPU placement with `ollama ps` against the rollback server.
+
+### Local acceptance
+
+Run the app with both models initially unloaded for the cold observation. The smoke benchmark records the warm-up separately, then submits pairs from two independent sessions and measures Tra cứu while AI requests are pending. It records queue, processing, response and timeout observations. Use the same Gradio runtime and environment for the acceptance benchmarks. Use the separate FastAPI `0.128.0` test environment for the reviewed examples' HTTP behavior checks.
+
+```powershell
+python -X utf8 -m evaluation.funnel_smoke --url 'http://127.0.0.1:7860' --rounds 5 --output data/cpu-gpu-local-latency.json
+python -X utf8 -m evaluation.benchmark --dataset evaluation/acceptance_v02.jsonl --app-backend ollama --portable-dir data/portable --answers --code-only --output data/cpu-gpu-acceptance-v02.json
+python -X utf8 -m evaluation.benchmark --dataset evaluation/acceptance_v03.jsonl --app-backend ollama --portable-dir data/portable --answers --output data/cpu-gpu-acceptance-v03.json
+```
+
+### Funnel rehearsal and beta windows
+
+After local acceptance, expose only the loopback Gradio port. Gradio handles one active AI request and up to six queued requests. Check that Tra cứu and Bài mẫu serve the pinned sources while the AI queue is in use and during AI errors.
+
+Use a signed-in Tailscale client with MagicDNS, HTTPS Certificates, and the `funnel` node attribute for the release machine. HTTPS Certificates is a tailnet-wide setting. The certificate's full hostname appears in public certificate transparency logs when the machine requests a certificate. A `nodeAttrs` entry targeted at the release machine's Tailscale IP limits which device can use Funnel. [Windows installation](https://tailscale.com/docs/install/windows) · [Funnel prerequisites](https://tailscale.com/docs/features/tailscale-funnel) · [HTTPS certificates](https://tailscale.com/docs/how-to/set-up-https-certificates)
+
+In an Administrator PowerShell window, run `tailscale funnel --https=8443 http://127.0.0.1:7860` in the foreground. Open the reported HTTPS URL in two independent browser sessions outside the tailnet. At the end of the rehearsal, press Ctrl+C and check `tailscale funnel status`. If the endpoint is still listed, run `tailscale funnel --https=8443 http://127.0.0.1:7860 off` and check its status again. Confirm from outside the tailnet that the URL no longer serves the app. Repeat the opening and closing checks in the next rehearsal. After acceptance, the project owner can publish the opening time, closing time, and time zone with the URL. [Funnel command reference](https://tailscale.com/docs/reference/tailscale-cli/funnel)
+
+Run the HTTPS smoke benchmark from outside the tailnet, using the Gradio environment. It uses two independent sessions, records the warm-up separately and measures CPU lookup alongside queued AI requests. Client-observed queue and processing times include network delay. Compare total answer time and failures separately.
+
+```powershell
+python -X utf8 -m evaluation.funnel_smoke --url 'https://MACHINE.TAILNET.ts.net:8443' --output data/cpu-gpu-funnel-latency.json
+```
+
+To restore a working release, stop Funnel, then restart Gradio from the last verified checkout with its matching corpus, Ollama model tags and index. Check lookup and a cited response over loopback before reopening the scheduled window.
+
 ## How retrieval and generation work
 
 ```mermaid
@@ -95,14 +203,18 @@ flowchart LR
 1. **Ingest by section.** The parser preserves headings, Python snippets, the topic, the FastAPI release, and a stable section ID and URL for each passage. The vector index embeds the prose with code blocks removed and retains the complete original passage for retrieval.
 2. **Choose a retrieval strategy.** `vector` ranks by semantic similarity in Chroma. `bm25` matches terms and includes Python identifiers for code requests. `hybrid` combines the two rankings using reciprocal rank fusion. The default `auto` uses vector search for explanations. For code requests it preserves candidates from both rankings and prioritizes section titles that match explicit decorator options. Search can add English tutorial terms to Vietnamese queries, and both methods apply a selected topic before ranking.
 3. **Generate a grounded reply.** LangChain sends the current question and retrieved passages to Ollama. The model returns separate fields for the explanation, Python code, and citation indices. For explicit requests to use or configure named APIs such as `StaticFiles`, DocTutor checks that the retrieved passages contain the identifier before answering.
-4. **Check examples before display.** DocTutor checks Python syntax, undefined names with Pyflakes, and certain explicit requirements such as literal routes, IDs, and alias names. It can request one repair from the model. Evaluation covers citation relevance and checks runtime behavior such as parsing JSON input, returning status `422`, and filtering fields through a response model.
+4. **Check examples before display.** DocTutor checks Python syntax, undefined names with Pyflakes, and certain explicit requirements such as literal routes, IDs, and alias names. It can request one repair for explicitly requested code. When an optional example fails validation, DocTutor returns the cited explanation immediately. Evaluation covers citation relevance and checks runtime behavior such as parsing JSON input, returning status `422`, and filtering fields through a response model.
 
 ## Configuration and troubleshooting
 
 | Setting | Default | When to use it |
 | --- | --- | --- |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Point the CLI, Streamlit, and benchmark at Ollama on a different host or port. |
+| `DOCTUTOR_BACKEND` | Unset | Set to `ollama` to use Ollama in local Gradio. |
+| `DOCTUTOR_OLLAMA_EMBED_URL` | Shared Ollama URL | Route index verification and query embedding for Gradio and the Ollama app benchmark. |
+| `DOCTUTOR_OLLAMA_GENERATE_URL` | Shared Ollama URL | Route generation and code repair for Gradio and the Ollama app benchmark. |
 | `DOCTUTOR_DATA_DIR` | `data/` | Share or relocate the local archive and index. Use an absolute path if you launch commands from different directories. |
+| `DOCTUTOR_PORTABLE_DIR` | `data/portable` | Point Gradio at the portable corpus. Pass the same path to the benchmark with `--portable-dir`. |
 | `LANGSMITH_TRACING` | Controlled by the environment | The sample configuration sets this to `false` for local development. |
 | `DOCTUTOR_EVAL_RESULTS` | `evaluation/results.json` | Select the saved results used by `evaluation/test_examples.py`. |
 

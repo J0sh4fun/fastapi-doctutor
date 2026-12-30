@@ -3,9 +3,11 @@
 import json
 import re
 from collections.abc import Callable
+from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import perf_counter
 
 from chromadb.config import Settings
 from langchain_chroma import Chroma
@@ -180,7 +182,7 @@ def build_index(data_dir: Path, base_url: str) -> dict:
     return _build_store(data_dir, sections, embeddings, digest)
 
 
-def open_index(data_dir: Path, base_url: str) -> Chroma:
+def open_index(data_dir: Path, base_url: str, *, timeout: float = 120) -> Chroma:
     manifest_path = data_dir / "index.json"
     if not manifest_path.is_file():
         raise ValueError("Chưa có chỉ mục. Chạy lệnh index trước.")
@@ -195,7 +197,7 @@ def open_index(data_dir: Path, base_url: str) -> Chroma:
     ):
         raise ValueError("Phiên bản tài liệu hoặc mô hình đã thay đổi. Chạy lại lệnh index.")
     embeddings = FastAPIEmbeddings(
-        model=EMBEDDING_MODEL, base_url=base_url, client_kwargs={"timeout": 120}
+        model=EMBEDDING_MODEL, base_url=base_url, client_kwargs={"timeout": timeout}
     )
     return _chroma(data_dir, manifest["collection"], embeddings, create=False)
 
@@ -272,20 +274,40 @@ def _missing_named_api(question: str, sections: list[Document]) -> bool:
     )
 
 
-def answer_question(question: str, sections: list[Document], base_url: str) -> str:
+def answer_question(
+    question: str, sections: list[Document], base_url: str, *, deadline: float | None = None,
+) -> str:
     if not sections or _missing_named_api(question, sections):
         return INSUFFICIENT_EVIDENCE
-    model = ChatOllama(
-        model=CHAT_MODEL,
-        base_url=base_url,
-        temperature=0,
-        num_ctx=6144,
-        num_predict=550,
-        format=CODE_ANSWER_SCHEMA if asks_for_code(question) else ModelAnswer.model_json_schema(),
-        client_kwargs={"timeout": 120},
-    )
+    response_format = CODE_ANSWER_SCHEMA if asks_for_code(question) else ModelAnswer.model_json_schema()
+
+    def invoke(messages: list[BaseMessage]) -> AIMessage:
+        timeout = 120 if deadline is None else deadline - perf_counter()
+        if timeout <= 0:
+            raise TimeoutError("Ollama response deadline exceeded.")
+        model = ChatOllama(
+            model=CHAT_MODEL,
+            base_url=base_url,
+            temperature=0,
+            num_ctx=6144,
+            num_predict=550,
+            format=response_format,
+            client_kwargs={"timeout": timeout},
+        )
+        if deadline is None:
+            return model.invoke(messages)
+        response = None
+        with closing(model.stream(messages)) as chunks:
+            for chunk in chunks:
+                if perf_counter() >= deadline:
+                    raise TimeoutError("Ollama response deadline exceeded.")
+                response = chunk if response is None else response + chunk
+        if response is None:
+            raise ValueError("Ollama không trả dữ liệu.")
+        return response
+
     try:
-        return generate_answer(question, sections, model.invoke)
+        return generate_answer(question, sections, invoke)
     except ResponseError as exc:
         if exc.status_code == 404:
             raise ValueError(f"Thiếu mô hình {CHAT_MODEL}. Chạy ollama pull {CHAT_MODEL}.") from exc
@@ -331,6 +353,8 @@ def generate_answer(
                 problem = example_problem(code, question) if code else "Cần bổ sung mã Python."
                 if problem is None:
                     return _render_code(text, code)
+                if not wants_code:
+                    return text
         if attempt == 0:
             messages = [
                 *messages, response,

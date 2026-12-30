@@ -72,10 +72,11 @@ class PortableStore:
 
     def _positions(self, topic: dict | None) -> list[int]:
         selected = topic.get("topic") if topic else None
+        allowed = set(selected["$in"]) if isinstance(selected, dict) else {selected} if selected else None
         return [
             index for index, doc in enumerate(self.documents)
             if (self.topics is None or doc.metadata["topic"] in self.topics)
-            and (selected is None or doc.metadata["topic"] == selected)
+            and (allowed is None or doc.metadata["topic"] in allowed)
         ]
 
     def get(self, *, where: dict | None, include: list[str]) -> dict:

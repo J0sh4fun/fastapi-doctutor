@@ -29,6 +29,7 @@ from fastapi_doctutor.rag import (
     open_index,
 )
 from fastapi_doctutor.retrieval import ANSWER_TOP_K, DEFAULT_STRATEGY, STRATEGIES, Retrieval
+from fastapi_doctutor.runtime import DocTutor, ollama_urls
 from fastapi_doctutor.transformers_backend import CHAT_REPO, CHAT_REVISION, QwenEncoder
 
 TOP_K = 5
@@ -50,13 +51,13 @@ def first_hit(sections: list[str], expected: list[str]) -> int | None:
     return next((rank for rank, section in enumerate(sections, 1) if section in expected), None)
 
 
-def compare(cases: list[dict], retrieval: Retrieval) -> tuple[list[dict], dict]:
+def compare(cases: list[dict], rank: Callable[[str], dict]) -> tuple[list[dict], dict]:
     rows = []
     context = {}
     for case in cases:
         question = case["question"]
         started = perf_counter()
-        rankings = retrieval.compare(question, TOP_K)
+        rankings = rank(question)
         retrieval_seconds = round(perf_counter() - started, 4)
         context[case["id"]] = rankings
         methods = {}
@@ -120,7 +121,8 @@ def summarize(cases: list[dict], rows: list[dict]) -> dict:
 
 def collect_answers(
     cases: list[dict], rows: list[dict], rankings: dict, strategy: str, base_url: str,
-    *, code_only: bool, space=None, profile: str = "beta", on_update: Callable[[], None] | None = None,
+    *, code_only: bool, space=None, tutor: DocTutor | None = None, profile: str = "beta",
+    on_update: Callable[[], None] | None = None,
 ) -> str:
     for case, row in zip(cases, rows, strict=True):
         if not case.get("checks") and (code_only or case["expected_section_ids"]):
@@ -137,6 +139,11 @@ def collect_answers(
                 response = {"error": f"{type(exc).__name__}: {exc}"}
                 if "exceeded your free zerogpu quota" in str(exc).casefold():
                     response["failure_kind"] = "quota"
+        elif tutor is not None:
+            try:
+                response = tutor.generate(case["question"], context)
+            except (TimeoutError, ConnectionError, httpx.HTTPError, ResponseError, ChromaError, ValueError) as exc:
+                response = {"error": str(exc), "failure_kind": type(exc).__name__}
         else:
             try:
                 answer = answer_question(case["question"], context, base_url)
@@ -187,7 +194,8 @@ def main() -> None:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path(os.getenv("DOCTUTOR_DATA_DIR", "data")))
-    parser.add_argument("--ollama-url", default=os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_URL)
+    parser.add_argument("--ollama-url", default=os.getenv("OLLAMA_HOST") or DEFAULT_OLLAMA_URL,
+                        help="Địa chỉ mặc định cho cả hai vai trò Ollama")
     parser.add_argument("--answers", action="store_true", help="Ghi câu trả lời cho các ca code và ngoài phạm vi")
     parser.add_argument("--code-only", action="store_true", help="Chỉ sinh câu trả lời cho ca có kiểm thử Python")
     parser.add_argument("--strategy", choices=STRATEGIES, default=DEFAULT_STRATEGY)
@@ -197,11 +205,14 @@ def main() -> None:
     parser.add_argument("--profile", choices=("core", "beta"), default="beta")
     parser.add_argument("--compare-core", action="store_true", help="Đo thêm kho 6 chủ đề trong cùng lượt chạy")
     parser.add_argument("--space", help="Space Gradio riêng tư đã bật DOCTUTOR_ENABLE_EVALUATION")
+    parser.add_argument("--app-backend", choices=("ollama", "transformers"), help="Chạy cùng backend với Gradio local")
     parser.add_argument("--resume", action="store_true", help="Tiếp tục kết quả đã lưu cho cùng revision Space")
     args = parser.parse_args()
-    if args.portable_dir and args.answers and not args.space:
-        parser.error("Sinh câu trả lời cho kho portable cần --space.")
-    if not args.portable_dir and (args.profile != "beta" or args.compare_core or args.space):
+    if args.app_backend and args.space:
+        parser.error("Chọn một trong --app-backend và --space.")
+    if args.portable_dir and args.answers and not (args.space or args.app_backend):
+        parser.error("Sinh câu trả lời qua Gradio cần --space hoặc --app-backend.")
+    if not args.portable_dir and (args.profile != "beta" or args.compare_core or args.space or args.app_backend):
         parser.error("Cấu hình này cần --portable-dir.")
     if args.resume and (not args.space or not args.answers):
         parser.error("--resume cần --space và --answers.")
@@ -223,9 +234,22 @@ def main() -> None:
 
 
 def benchmark(args, client, commit: str | None) -> None:
-
     cases = load_cases(args.dataset)
-    if args.portable_dir:
+    tutor = None
+    endpoints = None
+    if args.app_backend:
+        tutor = DocTutor(args.portable_dir)
+        if args.app_backend == "ollama":
+            embedding_url, generation_url = ollama_urls(args.ollama_url)
+            tutor.load_ollama(args.data_dir, embedding_url, generation_url)
+            manifest, models = ollama_configuration(args.data_dir, embedding_url, generation_url)
+            endpoints = {"embedding": embedding_url, "generation": generation_url}
+            manifest["corpus_sha256"] = sha256((args.portable_dir / "corpus.json").read_bytes()).hexdigest()
+        else:
+            tutor.load_models("cpu", cache_dir=args.cache_dir, offline=args.offline)
+            manifest = tutor.manifest
+            models = {manifest["embedding_model"]: manifest["embedding_revision"], CHAT_REPO: CHAT_REVISION}
+    elif args.portable_dir:
         documents, digest = read_corpus(args.portable_dir)
         vectors, manifest = read_vectors(args.portable_dir, documents, digest)
         if client is None:
@@ -237,11 +261,7 @@ def benchmark(args, client, commit: str | None) -> None:
         models = {manifest["embedding_model"]: manifest["embedding_revision"], CHAT_REPO: CHAT_REVISION}
     else:
         store = open_index(args.data_dir, args.ollama_url)
-        manifest = json.loads((args.data_dir / "index.json").read_text(encoding="utf-8"))
-        models = {
-            model.model: model.digest for model in Client(host=args.ollama_url, timeout=15).list().models
-            if model.model in (EMBEDDING_MODEL, CHAT_MODEL)
-        }
+        manifest, models = ollama_configuration(args.data_dir, args.ollama_url)
     if args.resume:
         result = json.loads(args.output.read_text(encoding="utf-8"))
         expected = {
@@ -261,8 +281,13 @@ def benchmark(args, client, commit: str | None) -> None:
         }
         record_generation(args, cases, rows, rankings, client, result)
         return
-    if client is None:
-        rows, rankings = compare(cases, Retrieval(store))
+    if tutor is not None:
+        rows, rankings = compare(cases, lambda question: tutor.retrieve(
+            question, "all", strategy="compare", core=args.profile == "core",
+        ))
+    elif client is None:
+        retrieval = Retrieval(store)
+        rows, rankings = compare(cases, lambda question: retrieval.compare(question, TOP_K))
     else:
         profiles = list(dict.fromkeys((args.profile, "core"))) if args.compare_core else [args.profile]
         remote = compare_space(cases, client, profiles, documents)
@@ -282,10 +307,25 @@ def benchmark(args, client, commit: str | None) -> None:
     }
     if commit:
         result["space_commit"] = commit
+    if args.app_backend:
+        result["app_backend"] = args.app_backend
+    if endpoints:
+        servers = {}
+        for url in set(endpoints.values()):
+            server_url = url if "://" in url else f"http://{url}"
+            response = httpx.get(f"{server_url.rstrip('/')}/api/version", timeout=15)
+            response.raise_for_status()
+            servers[url] = response.json()["version"]
+        result["ollama_endpoints"] = {
+            role: {"url": url, "version": servers[url]} for role, url in endpoints.items()
+        }
     if args.compare_core:
-        if client is None:
+        if tutor is not None:
+            core_rows, _ = compare(cases, lambda question: tutor.retrieve(question, "all", strategy="compare", core=True))
+        elif client is None:
             core_store = PortableStore(documents, vectors=vectors, embed_query=embed_query, topics=CORE_TOPICS)
-            core_rows, _ = compare(cases, Retrieval(core_store))
+            core_retrieval = Retrieval(core_store)
+            core_rows, _ = compare(cases, lambda question: core_retrieval.compare(question, TOP_K))
         else:
             core_rows, _ = remote["core"]
         result["six_topic_comparison"] = summarize(cases, core_rows)
@@ -296,18 +336,32 @@ def benchmark(args, client, commit: str | None) -> None:
             for group in groups
         }
     if args.answers:
-        record_generation(args, cases, rows, rankings, client, result)
+        record_generation(args, cases, rows, rankings, client, result, tutor=tutor)
     else:
         write_result(args.output, result)
 
 
-def record_generation(args, cases, rows, rankings, client, result) -> None:
+def ollama_configuration(data_dir: Path, base_url: str, generation_url: str | None = None) -> tuple[dict, dict]:
+    manifest = json.loads((data_dir / "index.json").read_text(encoding="utf-8"))
+    models = {}
+    roles = {base_url: {EMBEDDING_MODEL, CHAT_MODEL}}
+    if generation_url and generation_url != base_url:
+        roles = {base_url: {EMBEDDING_MODEL}, generation_url: {CHAT_MODEL}}
+    for url, expected in roles.items():
+        models.update(
+            (model.model, model.digest)
+            for model in Client(host=url, timeout=15).list().models if model.model in expected
+        )
+    return manifest, models
+
+
+def record_generation(args, cases, rows, rankings, client, result, *, tutor: DocTutor | None = None) -> None:
     result.update(answer_strategy=args.strategy, answer_top_k=ANSWER_TOP_K, code_only=args.code_only)
     result["generation_status"] = "running"
     write_result(args.output, result)
     result["generation_status"] = collect_answers(
         cases, rows, rankings, args.strategy, args.ollama_url,
-        code_only=args.code_only, space=client, profile=args.profile,
+        code_only=args.code_only, space=client, tutor=tutor, profile=args.profile,
         on_update=lambda: write_result(args.output, result),
     )
     write_result(args.output, result)

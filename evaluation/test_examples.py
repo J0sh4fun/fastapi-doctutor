@@ -37,7 +37,8 @@ def evidence():
 def test_reviewed_python_example(case, evidence):
     assert fastapi_version == FASTAPI_VERSION
     results, review = evidence
-    result = results[case["id"]]["generation"]
+    result = results[case["id"]].get("generation", {})
+    assert "answer" in result, f"{case['id']} did not produce an answer: {result.get('error', 'no result recorded')}"
     examples = [
         token.content
         for token in MarkdownIt("commonmark").parse(result["answer"])

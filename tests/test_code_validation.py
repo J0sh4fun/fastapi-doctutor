@@ -123,6 +123,21 @@ def update(data: Update = None):
     assert example_problem(code, "Cho request body tùy chọn, nhưng nếu gửi thì name bắt buộc.") is None
 
 
+def test_checks_that_await_uses_the_async_upload_file_method():
+    code = '''
+from fastapi import FastAPI, UploadFile
+app = FastAPI()
+@app.post("/documents")
+async def store_document(document: UploadFile):
+    content = await document.read()
+    return {"size": len(content)}
+'''
+    question = "Viết file Python cho POST /documents nhận multipart trường document bằng UploadFile."
+    assert example_problem(code, question) is None
+    assert "tệp đồng bộ" in example_problem(code.replace("document.read()", "document.file.read()"), question)
+    assert "await upload.read()" in example_requirements(question)
+
+
 def test_restores_model_line_breaks_without_changing_string_literals():
     encoded = r'from fastapi import FastAPI\napp = FastAPI()\n@app.get="/demo")\ndef demo():\n    return "one\ntwo"'
     code = repair_route_decorators(restore_encoded_newlines(encoded))
