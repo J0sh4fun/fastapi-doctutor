@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-FastAPI DocTutor answers Vietnamese programming questions using a pinned release of the official FastAPI documentation. Read [PLAN.md](PLAN.md) for the scope and acceptance criteria.
+FastAPI DocTutor answers Vietnamese programming questions using a pinned release of the official FastAPI documentation. See [Tests and evaluation](README.md#tests-and-evaluation) for the current acceptance criteria and the [beta handoff report](evaluation/REPORT_BETA2.md) for recorded results.
 
 - `src/fastapi_doctutor/` for document ingestion, retrieval, and answer generation. The Streamlit entry point is `app.py` at the repository root.
 - `tests/` for pytest tests and small fixtures, such as a documentation section with an embedded Python example.

@@ -12,6 +12,8 @@ import httpx
 from chromadb.errors import ChromaError
 from ollama import ResponseError
 
+from .corpus import get_archive, load_sections
+from .portable import PortableStore
 from .rag import DEFAULT_OLLAMA_URL, answer_question, build_index, cited_passages, open_index
 from .retrieval import ANSWER_TOP_K, DEFAULT_STRATEGY, STRATEGIES, Retrieval
 
@@ -47,7 +49,11 @@ def main() -> int:
 
         if not args.question.strip() or args.top_k < 1:
             parser.error("Cần câu hỏi có nội dung và --top-k lớn hơn 0.")
-        store = open_index(args.data_dir, args.ollama_url)
+        store = (
+            PortableStore(load_sections(get_archive(args.data_dir)))
+            if args.command == "search" and args.retriever == "bm25"
+            else open_index(args.data_dir, args.ollama_url)
+        )
         sections = Retrieval(store).search(
             args.question.strip(), strategy=args.retriever, k=args.top_k
         )

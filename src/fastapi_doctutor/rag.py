@@ -2,15 +2,18 @@
 
 import json
 import re
+from collections.abc import Callable
+from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import perf_counter
 
 from chromadb.config import Settings
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 from markdown_it import MarkdownIt
@@ -51,10 +54,12 @@ PROMPT = ChatPromptTemplate.from_messages(
             "system",
             "Bạn là trợ lý học FastAPI. Chỉ dùng các tài liệu đã cho để giải thích "
             "cách dùng API. Nguồn phải mô tả trực tiếp API hoặc hành vi chính được hỏi. "
+            "Chỉ trả về một đối tượng JSON có đúng ba trường answer, code và citations. "
             "Nếu chỉ có ví dụ FastAPI chung hoặc thiếu căn cứ, trả answer=null, code=null, "
             "citations=[]. Khi đủ căn cứ, answer là lời giải bằng tiếng Việt trong "
             "một hoặc hai câu, "
             "citations là danh sách số của những đoạn thực sự hỗ trợ lời giải. "
+            "Mỗi nhận định phải có nguồn hỗ trợ trực tiếp. Bỏ các tùy chọn FastAPI ngoài yêu cầu. "
             "Đặt mã Python trong trường code, không dùng khung Markdown trong trường này. "
             "Giữ nguyên method, đường dẫn, tên và kiểu tham số, giá trị mặc định, ID "
             "cụ thể, status, JSON và header mà người hỏi nêu. Áp dụng mẫu trong tài liệu "
@@ -177,13 +182,13 @@ def build_index(data_dir: Path, base_url: str) -> dict:
     return _build_store(data_dir, sections, embeddings, digest)
 
 
-def open_index(data_dir: Path, base_url: str) -> Chroma:
+def open_index(data_dir: Path, base_url: str, *, timeout: float = 120) -> Chroma:
     manifest_path = data_dir / "index.json"
     if not manifest_path.is_file():
         raise ValueError("Chưa có chỉ mục. Chạy lệnh index trước.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("topics") != sorted(TOPICS):
-        raise ValueError("Chỉ mục chưa có đủ chủ đề của v0.2. Chạy lại lệnh `index`.")
+        raise ValueError("Chỉ mục chưa có đủ chủ đề của bản hiện tại. Chạy lại lệnh `index`.")
     if (
         manifest["fastapi_version"] != FASTAPI_VERSION
         or manifest["embedding_model"] != EMBEDDING_MODEL
@@ -192,7 +197,7 @@ def open_index(data_dir: Path, base_url: str) -> Chroma:
     ):
         raise ValueError("Phiên bản tài liệu hoặc mô hình đã thay đổi. Chạy lại lệnh index.")
     embeddings = FastAPIEmbeddings(
-        model=EMBEDDING_MODEL, base_url=base_url, client_kwargs={"timeout": 120}
+        model=EMBEDDING_MODEL, base_url=base_url, client_kwargs={"timeout": timeout}
     )
     return _chroma(data_dir, manifest["collection"], embeddings, create=False)
 
@@ -269,42 +274,69 @@ def _missing_named_api(question: str, sections: list[Document]) -> bool:
     )
 
 
-def answer_question(question: str, sections: list[Document], base_url: str) -> str:
-    if not sections:
+def answer_question(
+    question: str, sections: list[Document], base_url: str, *, deadline: float | None = None,
+) -> str:
+    if not sections or _missing_named_api(question, sections):
+        return INSUFFICIENT_EVIDENCE
+    response_format = CODE_ANSWER_SCHEMA if asks_for_code(question) else ModelAnswer.model_json_schema()
+
+    def invoke(messages: list[BaseMessage]) -> AIMessage:
+        timeout = 120 if deadline is None else deadline - perf_counter()
+        if timeout <= 0:
+            raise TimeoutError("Ollama response deadline exceeded.")
+        model = ChatOllama(
+            model=CHAT_MODEL,
+            base_url=base_url,
+            temperature=0,
+            num_ctx=6144,
+            num_predict=550,
+            format=response_format,
+            client_kwargs={"timeout": timeout},
+        )
+        if deadline is None:
+            return model.invoke(messages)
+        response = None
+        with closing(model.stream(messages)) as chunks:
+            for chunk in chunks:
+                if perf_counter() >= deadline:
+                    raise TimeoutError("Ollama response deadline exceeded.")
+                response = chunk if response is None else response + chunk
+        if response is None:
+            raise ValueError("Ollama không trả dữ liệu.")
+        return response
+
+    try:
+        return generate_answer(question, sections, invoke)
+    except ResponseError as exc:
+        if exc.status_code == 404:
+            raise ValueError(f"Thiếu mô hình {CHAT_MODEL}. Chạy ollama pull {CHAT_MODEL}.") from exc
+        raise
+
+
+def generate_answer(
+    question: str, sections: list[Document], invoke: Callable[[list[BaseMessage]], AIMessage],
+) -> str:
+    """Share response validation and the single repair between model runtimes."""
+    if not sections or _missing_named_api(question, sections):
         return INSUFFICIENT_EVIDENCE
     wants_code = asks_for_code(question)
-    if _missing_named_api(question, sections):
-        return INSUFFICIENT_EVIDENCE
-    context = _reference_context(sections, wants_code)
-    model = ChatOllama(
-        model=CHAT_MODEL,
-        base_url=base_url,
-        temperature=0,
-        num_ctx=6144,
-        num_predict=550,
-        format=CODE_ANSWER_SCHEMA if wants_code else ModelAnswer.model_json_schema(),
-        client_kwargs={"timeout": 120},
-    )
     messages = PROMPT.format_messages(
         question=question,
-        context=context,
+        context=_reference_context(sections, wants_code),
         example_requirement=example_requirements(question) if wants_code else "",
     )
     grounded = None
     for attempt in range(2):
-        try:
-            response = model.invoke(messages)
-        except ResponseError as exc:
-            if exc.status_code == 404:
-                raise ValueError(
-                    f"Thiếu mô hình {CHAT_MODEL}. Chạy ollama pull {CHAT_MODEL}."
-                ) from exc
-            raise
+        response = invoke(messages)
         if response.response_metadata.get("done_reason") == "length":
             problem = "Câu trả lời bị cắt. Hãy viết ngắn gọn và trả về JSON hoàn chỉnh."
         else:
             try:
-                result = ModelAnswer.model_validate_json(response.text)
+                raw = response.text.strip()
+                if match := re.fullmatch(r"```(?:json)?\s*\n(.*?)\n\s*```", raw, re.I | re.S):
+                    raw = match[1]
+                result = ModelAnswer.model_validate_json(raw)
             except ValidationError:
                 problem = "Kết quả phải là JSON đúng định dạng answer, code và citations."
             else:
@@ -321,6 +353,8 @@ def answer_question(question: str, sections: list[Document], base_url: str) -> s
                 problem = example_problem(code, question) if code else "Cần bổ sung mã Python."
                 if problem is None:
                     return _render_code(text, code)
+                if not wants_code:
+                    return text
         if attempt == 0:
             messages = [
                 *messages, response,
@@ -331,4 +365,4 @@ def answer_question(question: str, sections: list[Document], base_url: str) -> s
             ]
     if grounded:
         return f"{grounded}\n\n{UNVERIFIED_EXAMPLE}"
-    raise ValueError("Ollama chưa trả về câu trả lời đúng định dạng. Hãy thử hỏi cụ thể hơn.")
+    raise ValueError("Mô hình chưa trả về câu trả lời đúng định dạng. Hãy thử hỏi cụ thể hơn.")
