@@ -2,11 +2,14 @@
 
 import logging
 import os
+import re
 from pathlib import Path
 from time import perf_counter
+from urllib.parse import urljoin
 from zipfile import BadZipFile
 
 from langchain_core.documents import Document
+from markdown_it import MarkdownIt
 
 from .corpus import CORE_TOPICS
 from .lessons import LESSONS
@@ -23,6 +26,33 @@ AI_UNAVAILABLE = "AI đang không khả dụng. Bạn vẫn có thể đọc k�
 AI_TIMEOUT = "AI xử lý quá thời gian. Bạn vẫn có thể đọc kết quả trong mục Tra cứu."
 CORPUS_UNAVAILABLE = "Kho tài liệu đang không khả dụng. Vui lòng thử lại sau."
 OLLAMA_REQUEST_SECONDS = 90
+ADMONITION = re.compile(r"/// (info|tip|note|check|warning|danger)(?: \| (.+))?")
+INTERNAL_LINK = re.compile(r"\]\(([^\s()]+)\)\{\.internal-link target=_blank\}")
+
+
+def lookup_markdown(doc: Document) -> str:
+    """Render MkDocs extensions in the excerpt without editing the indexed passage."""
+    source_url = doc.metadata["source_url"]
+    lines = doc.page_content.splitlines()
+    code_lines = {
+        line for token in MarkdownIt("commonmark").parse(doc.page_content)
+        if token.type in ("fence", "code_block") and token.map
+        for line in range(*token.map)
+    }
+    output = [f"### [{doc.metadata['title']}]({source_url})", ""]
+    admonition_open = False
+    for index, line in enumerate(lines):
+        if index not in code_lines:
+            if match := ADMONITION.fullmatch(line):
+                output.extend((f"**{match[2] or match[1].capitalize()}**", ""))
+                admonition_open = True
+                continue
+            if line == "///" and admonition_open:
+                admonition_open = False
+                continue
+            line = INTERNAL_LINK.sub(lambda match: f"]({urljoin(source_url, match[1])})", line)
+        output.append(line)
+    return "\n".join(output)
 
 
 def ollama_urls(shared_url: str | None = None) -> tuple[str, str]:
@@ -120,10 +150,7 @@ class DocTutor:
         except (KeyError, ValueError):
             return f"Nhập câu hỏi từ 1 đến {QUESTION_LIMIT} ký tự và chọn một chủ đề hợp lệ."
         sections = retriever.search(question, strategy="bm25", k=5)
-        return "\n\n".join(
-            f"### [{doc.metadata['title']}]({doc.metadata['source_url']})\n\n{doc.page_content}"
-            for doc in sections
-        ) or LOOKUP_EMPTY
+        return "\n\n".join(lookup_markdown(doc) for doc in sections) or LOOKUP_EMPTY
 
     def lesson(self, topic: str) -> tuple[str, str]:
         if self.corpus_error:

@@ -187,6 +187,18 @@ python -X utf8 -m evaluation.funnel_smoke --url 'https://MACHINE.TAILNET.ts.net:
 
 To restore a working release, stop Funnel, then restart Gradio from the last verified checkout with its matching corpus, Ollama model tags and index. Check lookup and a cited response over loopback before reopening the scheduled window.
 
+On Windows, `scripts/windows-beta-window.ps1` starts both Ollama servers, checks the candidate over loopback, waits for the approved opening time, and confirms the Funnel configuration and HTTPS through a public relay. Use a release JSON with `package` relative to the repository root, `package_sha256`, `opens_at` and `closes_at` as ISO 8601 timestamps with an offset, and `browser_check` set to `passed`. Enable the Tailscale Funnel capability before the window and run PowerShell with access to the Tailscale service. The launcher uses the existing model cache and `data/cpu-gpu-funnel-probe.py`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows-beta-window.ps1 -ReleaseConfig data/release.json -VerifyOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows-beta-window.ps1 -ReleaseConfig data/release.json -ReceiptDirectory data/rehearsal-01 -LocalOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows-beta-window.ps1 -ReleaseConfig data/release.json -ReceiptDirectory data/rehearsal-02
+```
+
+Allow several minutes for preflight. If Windows PowerShell shows **Select** in the title bar, press **Esc** to resume console output and check the latest timestamp before taking further action. Each launch requires a fresh receipt directory. To stop early, create `window.stop` in that directory. Use `-ResumeWindow` with a fresh directory only within the approved window. The launcher still uses the original closing time.
+
+Announce the window after `ready.json`, `funnel-open.json`, and `open.json` record a successful HTTPS check. Check `funnel-closed.json` and `closed.json` at shutdown. The `-LocalOnly` run exercises the same preflight, wait and shutdown on loopback and writes `ready.json` and `finished.json`.
+
 ## How retrieval and generation work
 
 ```mermaid

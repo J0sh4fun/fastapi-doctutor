@@ -11,6 +11,19 @@ CODE_REQUEST = re.compile(
     re.IGNORECASE,
 )
 ROUTE = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\x60?(/[\w/{}:.~-]*)")
+ROUTE_KIND = re.compile(
+    r"\b(?:route|endpoint|path operation)\s+\x60?(?P<kind>không đồng bộ|đồng bộ|async(?: def)?|sync)\b"
+    r"|\b(?P<english>asynchronous|synchronous|async|sync)\s+(?:route|endpoint|path operation)\b",
+    re.IGNORECASE,
+)
+ROUTE_KIND_CHOICE = re.compile(
+    r"\b(?:hay|hoặc|or|và|and|vs\.?)\s+\x60?(?:không đồng bộ|đồng bộ|async|sync|asynchronous|synchronous)\b"
+    r"|\b(?:so sánh|phân biệt|compare|difference)\b",
+    re.IGNORECASE,
+)
+ROUTE_KIND_NEGATION = re.compile(
+    r"\b(?:không (?:dùng|cần)|tránh|avoid|instead of)\s+(?:(?:một|a|an)\s+)?$", re.IGNORECASE,
+)
 ONLY_ID = re.compile(
     r"\b(?:chỉ\s+(?:tìm thấy|chấp nhận)|only\s+accepts?)\s+ID\s+(?:là\s+)?"
     r"[\x60\"']?([A-Za-z0-9_-]+)\b", re.IGNORECASE,
@@ -64,6 +77,18 @@ def requested_routes(question: str) -> list[tuple[str, str]]:
     return list(dict.fromkeys((method.lower(), path.rstrip(".:")) for method, path in ROUTE.findall(question)))
 
 
+def requested_route_definition(question: str) -> str | None:
+    if ROUTE_KIND_CHOICE.search(question):
+        return None
+    definitions = {
+        "def" if (match["kind"] or match["english"]).lower() in {"đồng bộ", "sync", "synchronous"}
+        else "async def"
+        for match in ROUTE_KIND.finditer(question)
+        if not ROUTE_KIND_NEGATION.search(question[:match.start()])
+    }
+    return definitions.pop() if len(definitions) == 1 else None
+
+
 def requested_id(question: str) -> str | None:
     match = ONLY_ID.search(question)
     return match[1] if match else None
@@ -111,6 +136,8 @@ def example_requirements(question: str) -> str:
         lines.append("Khai báo đủ các route với đường dẫn chính xác sau. " + ", ".join(decorators))
     if STANDALONE_EXAMPLE.search(question):
         lines.append("Ví dụ chạy độc lập phải khai báo biến app = FastAPI() và đủ import.")
+    if definition := requested_route_definition(question):
+        lines.append(f"Khai báo hàm xử lý route được yêu cầu bằng `{definition}`.")
     if re.search(r"\bHTTPException\b", question):
         lines.append("Dùng raise HTTPException và giữ status_code, detail, headers của đề bài. Giá trị header là chuỗi.")
     if "include_router" in question:

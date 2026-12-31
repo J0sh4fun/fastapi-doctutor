@@ -44,6 +44,30 @@ def test_gradio_cpu_lookup_and_sample_do_not_enter_ai_queue(tutor):
     assert ask("DocTutor có tìm được UploadFile không?", "request-files")[0] == AI_UNAVAILABLE
 
 
+def test_lookup_renders_mkdocs_markup_without_changing_the_passage(tutor):
+    section = tutor.sections[LESSONS["testing"].source]
+    base = "https://github.com/fastapi/fastapi/blob/0.128.0/docs/en/docs/"
+    section.metadata.update(title="Using `TestClient`", source_url=base + "tutorial/testing.md#L9")
+    content = (
+        "FastAPI TestClient\n\n/// info\n\n"
+        "Use a [virtual environment](../virtual-environments.md){.internal-link target=_blank}.\n\n"
+        "```console\n$ pip install httpx\n```\n\n///\n\n"
+        '~~~python\ntext = """\n/// info\n[example](sample.md){.internal-link target=_blank}\n///\n"""\n~~~'
+    )
+    section.page_content = content
+    with TestClient(create_app(tutor).app) as client:
+        result = client.post("/gradio_api/run/lookup", json={"data": ["TestClient", "testing"]})
+        result.raise_for_status()
+    excerpt = result.json()["data"][0]
+    assert f"### [Using `TestClient`]({base}tutorial/testing.md#L9)" in excerpt
+    prose, _, code = excerpt.partition("~~~python")
+    assert "**Info**" in prose and "```console\n$ pip install httpx\n```" in prose
+    assert f"[virtual environment]({base}virtual-environments.md)" in prose
+    assert "///" not in prose and "{.internal-link" not in prose
+    assert code == content.partition("~~~python")[2]
+    assert section.page_content == content
+
+
 def test_timeout_leaves_cpu_lookup_available(tutor, monkeypatch):
     def handle_timeout(question, topic):
         raise TimeoutError

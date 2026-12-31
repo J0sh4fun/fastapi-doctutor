@@ -119,6 +119,36 @@ def test_explanation_returns_after_validating_optional_code(code, shown):
         assert code not in answer
 
 
+@pytest.mark.parametrize(
+    ("question", "shown", "calls"),
+    [
+        ("Làm sao dùng TestClient gọi endpoint đồng bộ và kiểm tra response.status_code?", False, 1),
+        ("Làm sao dùng TestClient gọi endpoint async?", True, 1),
+        ("Dùng TestClient với endpoint đồng bộ hay async?", True, 1),
+        ("Dùng TestClient đồng bộ để kiểm tra route?", True, 1),
+        ("Viết file Python cho route đồng bộ GET /ping để kiểm tra bằng TestClient.", True, 2),
+    ],
+)
+def test_respects_explicit_route_kind_without_retrying_optional_code(question, shown, calls):
+    sections = [Document(page_content="Use TestClient to issue a request and assert the status code.")]
+    code = 'from fastapi import FastAPI\napp = FastAPI()\n@app.get(path="/ping")\nasync def ping():\n    return {}'
+    messages_seen = []
+
+    def invoke(messages):
+        messages_seen.append(messages)
+        example = code if len(messages_seen) == 1 else code.replace("async def", "def")
+        return AIMessage(content=rag.ModelAnswer(answer="Dùng TestClient.", code=example, citations=[1]).model_dump_json())
+
+    answer = rag.generate_answer(question, sections, invoke)
+
+    assert len(messages_seen) == calls
+    assert rag.cited_passages(answer, sections) == [(1, sections[0])]
+    assert bool(rag.PYTHON_EXAMPLE.search(answer)) is shown
+    if calls == 2:
+        assert "`def`" in messages_seen[1][-1].content
+        assert "async def" not in answer and "def ping()" in answer
+
+
 def test_explanation_can_retry_an_unreadable_model_response():
     sections = [Document(page_content="Create a FastAPI instance to start the application.")]
     responses = iter([

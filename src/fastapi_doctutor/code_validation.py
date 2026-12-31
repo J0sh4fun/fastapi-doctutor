@@ -14,6 +14,7 @@ from .question import (
     requested_id,
     requested_query_default,
     requested_response_options,
+    requested_route_definition,
     requested_routes,
     requested_upload_field,
     requires_request_body,
@@ -23,6 +24,7 @@ ROUTE_DECORATOR_TYPO = re.compile(
     r"^([ \t]*@\w+\.(?:get|post|put|patch|delete|head|options))"
     r"[ \t]*=[ \t]*(?=['\"])"
 )
+ROUTE_METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace", "api_route"}
 ENCODED_LINE_OR_STRING = re.compile(
     r"(?P<string>'''(?:\\.|(?!''').)*'''|\"\"\"(?:\\.|(?!\"\"\").)*\"\"\"|"
     r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")|\\r\\n|\\n",
@@ -131,6 +133,13 @@ def _awaits_sync_upload_method(function: ast.AST) -> bool:
     return False
 
 
+def _literal_route_path(decorator: ast.Call) -> str | None:
+    path = decorator.args[0] if decorator.args else next(
+        (keyword.value for keyword in decorator.keywords if keyword.arg == "path"), None,
+    )
+    return path.value if isinstance(path, ast.Constant) and isinstance(path.value, str) else None
+
+
 def example_problem(code: str, question: str) -> str | None:
     try:
         tree = ast.parse(code)
@@ -159,20 +168,24 @@ def example_problem(code: str, question: str) -> str | None:
         if test[1] not in tests:
             return f"Thiếu hàm kiểm thử {test[1]}."
     declared = {
-        (node.func.attr, node.args[0].value): (function, node)
+        (node.func.attr, path): (function, node)
         for function in ast.walk(tree)
         if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
         for node in function.decorator_list
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
-        and node.args
-        and isinstance(node.args[0], ast.Constant)
-        and isinstance(node.args[0].value, str)
+        and (path := _literal_route_path(node)) is not None
     }
     # Check literal route decorators when the example declares routes this way.
     if (declared or STANDALONE_EXAMPLE.search(question)) and (missing := expected - declared.keys()):
         method, path = sorted(missing)[0]
         return f"Thiếu route đúng theo đề bài: {method.upper()} {path}."
+    if definition := requested_route_definition(question):
+        function_type = ast.AsyncFunctionDef if definition == "async def" else ast.FunctionDef
+        for route, (function, _) in declared.items():
+            if route[0] in ROUTE_METHODS and (not expected or route in expected):
+                if not isinstance(function, function_type):
+                    return f"Khai báo hàm xử lý route được yêu cầu bằng `{definition}`."
 
     if item_id := requested_id(question):
         values = {node.value for node in ast.walk(tree) if isinstance(node, ast.Constant)}
