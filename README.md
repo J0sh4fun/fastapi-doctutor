@@ -1,12 +1,13 @@
 # FastAPI DocTutor
 
-FastAPI DocTutor is a Vietnamese-language learning assistant for FastAPI. Ask a question to get an explanation, a Python example when appropriate, and links to the documentation sections used in the answer. The **0.3 beta** indexes **135 sections** from the English FastAPI tutorial at **`0.128.0`**.
+FastAPI DocTutor is a Vietnamese-language assistant for the official FastAPI tutorial and documents you upload. The **0.4 beta** adds a local document library in Gradio alongside the built-in FastAPI tutor, which indexes **135 sections** from the English tutorial at **`0.128.0`**.
 
 | I want to… | Start here |
 | --- | --- |
 | Run the local demo with Ollama | [Quickstart](#quickstart) |
 | Inspect retrieval or ask from a terminal | [Command-line usage](#command-line-usage) |
 | Run Gradio for lookup, lessons, and AI | [Run Gradio locally](#run-gradio-locally) |
+| Ask questions about my own files | [Ask about your documents](#ask-about-your-documents) |
 | Host or restore a timed Windows beta | [Windows beta through Tailscale Funnel](#windows-beta-through-tailscale-funnel) |
 | Reproduce the test and benchmark results | [Tests and evaluation](#tests-and-evaluation) |
 
@@ -121,6 +122,52 @@ python -X utf8 gradio_app.py
 ```
 
 On macOS or Linux, launch with `DOCTUTOR_BACKEND=ollama python -X utf8 gradio_app.py` after building the index. Gradio verifies that the Chroma records match `corpus.json`. Ollama supplies the vectors in this mode. The Transformers and ZeroGPU workflows use a separate portable vector bundle. [Gradio and private ZeroGPU staging](#gradio-and-private-zerogpu-staging)
+
+## Ask about your documents
+
+Install the upload extra in your Gradio environment. Start Ollama with the two models from the quickstart. The FastAPI tab uses its own corpus and index from the Gradio setup above.
+
+```powershell
+python -m pip install -e '.[uploads]'
+$env:DOCTUTOR_BACKEND = 'ollama'
+$env:DOCTUTOR_UPLOADS = '1'
+python -X utf8 gradio_app.py
+```
+
+On macOS or Linux, launch with `DOCTUTOR_BACKEND=ollama DOCTUTOR_UPLOADS=1 python -X utf8 gradio_app.py`. Open [Gradio on localhost](http://127.0.0.1:7860) and select **Tài liệu của tôi**. Add up to ten files per submission, click **Lập chỉ mục**, then ask a question in Vietnamese. Select a source to read the cited excerpt and its location.
+
+| Format | Supported content | Citation location |
+| --- | --- | --- |
+| PDF | Pages with a text layer | Page number |
+| DOCX | Headings, paragraphs, and simple tables | Heading and table number where applicable |
+| HTML / HTM | Static text and simple tables | Heading |
+| XLSX | Stored values, including cached results when present | Worksheet and cell range |
+
+The upload limit is 20 MiB per file. The library is intended for a single user on localhost and uses local Ollama endpoints. It stores uploaded bytes, document metadata, and a separate Chroma index under `data/uploads/` by default, or under `uploads/` inside `DOCTUTOR_DATA_DIR`. Keep that directory to reuse the library after restarting. Uploading a file with the same name replaces it after the new version is indexed. To remove a document, select it under **Tệp trong kho** and click **Xóa tệp đã chọn**. PDF OCR and spreadsheet calculations are outside the 0.4 beta scope.
+
+Uploaded-document search uses the Vietnamese question together with English search terms generated locally by Ollama. Spreadsheet excerpts include column labels, units present in the headers, and group headings. To refresh an XLSX indexed by 0.4 beta, upload the same workbook again under its existing filename.
+
+Use `python -X utf8 -m evaluation.uploads_benchmark --output data/v04-uploads-acceptance.json` with the local Ollama servers to evaluate location-aware retrieval, answer correctness, and missing evidence on the sample files. [0.4 beta acceptance report](evaluation/REPORT_V04.md)
+
+### Evaluate on real public documents
+
+The [source manifest](evaluation/real_documents/manifest.json) pins public PDF, DOCX, HTML, and XLSX documents by publisher, license, URL, and SHA-256. The development and acceptance sets split by document family. HTML snapshots contain the article text, with page chrome and media removed. Original attachments and the pinned snapshots stay in an ignored local data directory.
+
+```sh
+python -X utf8 -m evaluation.real_documents_benchmark fetch --corpus data/v05-corpus
+python -X utf8 -m evaluation.real_documents_benchmark run --corpus data/v05-corpus --split dev --output data/real-dev.json
+python -X utf8 -m evaluation.real_documents_benchmark run --corpus data/v05-corpus --split acceptance --output data/real-acceptance.json
+```
+
+Run `fetch` only when the pinned files are missing. If a publisher changes a file, the command reports the hash mismatch. Use the pinned local snapshot to repeat the comparison. With separate local Ollama endpoints, add `--gpu-ingestion` to build vectors through the generation endpoint and use the embedding endpoint for queries. Use the same mode for both measurements.
+
+Review each returned answer against the expected facts in the JSONL files, checking the entity, value, unit, and period together. For each answerable case, record `answer_sha256`, a `claims_correct` boolean for each fact in order, and an `unsupported_additions` boolean. The scorer checks the reviewed claims against the actual source locations and evidence fragments. Missing-evidence cases are scored directly from the recorded response.
+
+```sh
+python -X utf8 -m evaluation.real_documents_benchmark score --result data/real-acceptance.json --review data/real-acceptance.review.json
+```
+
+[Real-document evaluation report](evaluation/REPORT_V05.md)
 
 ## How retrieval and generation work
 
@@ -345,8 +392,8 @@ python -m pytest
 The default suite uses local fixtures and covers corpus parsing, index compatibility, retrieval, grounded answers, code validation, Streamlit, and reviewed lesson behavior. Run Gradio tests in the separate Gradio environment.
 
 ```sh
-python -m pip install -e . "gradio==6.34.0" pytest
-python -m pytest -q tests/test_gradio_app.py
+python -m pip install -e '.[uploads]' pytest
+python -m pytest -q tests/test_gradio_app.py tests/test_uploads.py
 ```
 
 GitHub Actions runs the core suite on Windows and Linux and exercises Gradio in a separate Linux job. [CI workflow](.github/workflows/tests.yml)

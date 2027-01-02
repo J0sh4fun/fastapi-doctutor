@@ -32,10 +32,10 @@ def _tokens(text: str) -> list[str]:
     return WORD.findall(text.casefold())
 
 
-def _fuse(vector: list[Document], lexical: list[Document]) -> list[Document]:
+def _fuse(*rankings: list[Document]) -> list[Document]:
     documents = {}
     scores: dict[str, float] = defaultdict(float)
-    for ranking in (vector, lexical):
+    for ranking in rankings:
         for rank, document in enumerate(ranking, 1):
             key = document.metadata["section_id"]
             documents[key] = document
@@ -68,15 +68,16 @@ class Retrieval:
     def __init__(
         self, store: Chroma | PortableStore, *, topic: str | None = None,
         topics: Collection[str] | None = None,
+        metadata_filter: dict | None = None,
     ):
         self.store = store
-        self.topic_filter = {"topic": topic} if topic else None
+        self.metadata_filter = {"topic": topic} if topic else metadata_filter
         if topics is not None and topic is None:
-            self.topic_filter = {"topic": {"$in": sorted(topics)}}
+            self.metadata_filter = {"topic": {"$in": sorted(topics)}}
 
     @cached_property
     def _passages(self) -> list[Document]:
-        index = self.store.get(where=self.topic_filter, include=["documents", "metadatas"])
+        index = self.store.get(where=self.metadata_filter, include=["documents", "metadatas"])
         passages = [
             Document(page_content=text, metadata=metadata)
             for text, metadata in zip(index["documents"], index["metadatas"], strict=True)
@@ -93,8 +94,19 @@ class Retrieval:
         tokens = [_tokens(doc.page_content) for doc in self._passages]
         return BM25Okapi(tokens) if any(tokens) else None
 
+    @cached_property
+    def _lexical_uploads(self) -> BM25Okapi | None:
+        tokens = [
+            _tokens(f"{doc.metadata.get('name', '')} {doc.metadata.get('location', '')}\n{doc.page_content}")
+            for doc in self._passages
+        ]
+        return BM25Okapi(tokens) if any(tokens) else None
+
     def _bm25(self, query: str, depth: int, *, code: bool) -> list[Document]:
         index = self._lexical_with_code if code else self._lexical_prose
+        return self._lexical_results(index, query, depth)
+
+    def _lexical_results(self, index: BM25Okapi | None, query: str, depth: int) -> list[Document]:
         if index is None:
             return []
         terms = _tokens(query)
@@ -105,7 +117,7 @@ class Retrieval:
         return [self._passages[position] for position in ranked[:depth]]
 
     def _vector(self, query: str, depth: int) -> list[Document]:
-        filters = {"filter": self.topic_filter} if self.topic_filter else {}
+        filters = {"filter": self.metadata_filter} if self.metadata_filter else {}
         return self.store.similarity_search(query, k=depth, **filters)
 
     def compare(self, question: str, k: int) -> dict[str, list[Document]]:
@@ -122,6 +134,16 @@ class Retrieval:
             "bm25": lexical[:k],
             "hybrid": hybrid[:k],
         }
+
+    def search_text(self, query: str, *, k: int, english_query: str = "") -> list[Document]:
+        """Combine rankings without applying FastAPI-specific query rules."""
+        depth = max(k, FUSION_DEPTH)
+        vector = self._vector(query, depth)
+        if not english_query or english_query.casefold() == query.casefold():
+            return _fuse(vector, self._lexical_results(self._lexical_uploads, query, depth))[:k]
+        bilingual_terms = " ".join(dict.fromkeys(_tokens(f"{query} {english_query}")))
+        return _fuse(vector, self._vector(english_query, depth),
+                     self._lexical_results(self._lexical_uploads, bilingual_terms, depth))[:k]
 
     def search(self, question: str, *, strategy: str = DEFAULT_STRATEGY, k: int) -> list[Document]:
         code = asks_for_code(question)

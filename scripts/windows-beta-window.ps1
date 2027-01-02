@@ -147,6 +147,7 @@ try {
     $env:GRADIO_ANALYTICS_ENABLED = 'False'
     $env:LANGSMITH_TRACING = 'false'
     Remove-Item Env:DOCTUTOR_ENABLE_EVALUATION -ErrorAction SilentlyContinue
+    Remove-Item Env:DOCTUTOR_UPLOADS -ErrorAction SilentlyContinue
     $env:DOCTUTOR_BACKEND = 'ollama'
     $env:DOCTUTOR_DATA_DIR = Join-Path $candidate 'data/beta-ollama'
     $env:DOCTUTOR_PORTABLE_DIR = Join-Path $candidate 'data/portable'

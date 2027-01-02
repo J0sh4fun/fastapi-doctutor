@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.embeddings import FakeEmbeddings
 
 pytest.importorskip("gradio")
 
@@ -11,6 +12,7 @@ from fastapi_doctutor import runtime
 from fastapi_doctutor.corpus import FASTAPI_VERSION
 from fastapi_doctutor.lessons import LESSONS
 from fastapi_doctutor.portable import CORPUS_FILE
+from fastapi_doctutor.uploads import UploadLibrary
 from gradio_app import AI_TIMEOUT, AI_UNAVAILABLE, CORPUS_UNAVAILABLE, DocTutor, create_app
 
 
@@ -163,3 +165,22 @@ def test_corrupt_corpus_reports_unavailable(tmp_path):
         response = client.post("/gradio_api/run/lookup", json={"data": ["UploadFile", "all"]})
         response.raise_for_status()
         assert response.json()["data"] == [CORPUS_UNAVAILABLE]
+
+
+def test_upload_tab_wires_file_answer_and_source(tutor, tmp_path):
+    pytest.importorskip("bs4")
+    library = UploadLibrary(tmp_path / "uploads", FakeEmbeddings(size=8), lambda *_: '{"answer":"42 đồng","citations":[1]}')
+    path = tmp_path / "policy.html"
+    path.write_text("<h1>Phụ cấp</h1><p>Mức phụ cấp là 42 đồng.</p>", encoding="utf-8")
+    demo = create_app(tutor, uploads=library)
+    endpoints = {fn.api_name: fn.fn for fn in demo.fns.values() if fn.api_name}
+    status, choices, _ = endpoints["upload_documents"]([str(path)])
+    assert "Đã lập chỉ mục" in status
+    assert choices["choices"] == [("policy.html", "policy.html")]
+    answer, citations, excerpt = endpoints["ask_documents"]("Phụ cấp là bao nhiêu?")
+    assert answer == "42 đồng"
+    assert citations["choices"][0][0] == "1. policy.html · Phụ cấp"
+    assert endpoints["document_source"](citations["value"]) == excerpt == "Mức phụ cấp là 42 đồng."
+    endpoints["delete_document"]("policy.html")
+    assert endpoints["document_source"](citations["value"]) == ""
+    assert "https://example.com/request-files" in endpoints["lookup"]("request-files", "request-files")
